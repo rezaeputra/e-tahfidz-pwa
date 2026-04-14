@@ -1,0 +1,1780 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Tahfidz Monitoring Pro</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#059669">
+    <link rel="apple-touch-icon" href="icon-192.png">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .sidebar-link.active { background: #059669; color: white; }
+        .hidden { display: none; }
+        .glass-login { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); }
+    </style>
+</head>
+<body class="bg-slate-100 min-h-screen text-slate-800">
+
+    <div id="screen-login" class="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-emerald-700 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]">
+        <div class="max-w-md w-full glass-login p-8 rounded-[2.5rem] shadow-2xl">
+            <div class="text-center mb-8">
+                <div class="inline-flex p-4 bg-emerald-100 text-emerald-600 rounded-3xl mb-4">
+                    <i class="fa-solid fa-quran text-3xl"></i>
+                </div>
+                <h1 class="text-2xl font-bold text-slate-800">E-Tahfidz Pro</h1>
+                <p class="text-slate-500 text-sm">Silakan masuk untuk melanjutkan</p>
+            </div>
+
+            <div class="flex p-1 bg-slate-100 rounded-2xl mb-6">
+                <button onclick="setLoginRole('santri')" id="btn-role-santri" class="flex-1 py-3 rounded-xl text-sm font-bold transition-all bg-white shadow-sm text-emerald-600">Santri / Wali</button>
+                <button onclick="setLoginRole('guru')" id="btn-role-guru" class="flex-1 py-3 rounded-xl text-sm font-bold transition-all text-slate-500">Ustadz / Guru</button>
+            </div>
+
+            <div id="form-santri" class="space-y-4">
+                <div>
+                    <label class="text-xs font-bold text-slate-500 uppercase ml-2">Nomor Induk Santri (NIS)</label>
+                    <input type="text" id="login-nis" placeholder="Masukkan NIS Anda" class="w-full mt-1 p-4 bg-slate-50 border border-slate-200 rounded-2xl outline-none focus:ring-2 focus:ring-emerald-500 transition">
+                </div>
+                <button onclick="handleLogin()" class="w-full bg-emerald-600 text-white py-4 rounded-2xl font-bold shadow-lg shadow-emerald-200 hover:bg-emerald-700 transition">Masuk sebagai Santri</button>
+            </div>
+
+            <div id="form-guru" class="space-y-4 hidden">
+                <div>
+                    <label class="text-xs font-bold text-slate-500 uppercase ml-2">ID Pengajar</label>
+                    <input type="text" id="login-guru-id" placeholder="Masukkan ID Guru" class="w-full mt-1 p-4 bg-slate-50 border border-slate-200 rounded-2xl outline-none focus:ring-2 focus:ring-emerald-500 transition">
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-slate-500 uppercase ml-2">Kata Sandi</label>
+                    <input type="password" id="login-guru-pass" placeholder="••••••••" class="w-full mt-1 p-4 bg-slate-50 border border-slate-200 rounded-2xl outline-none focus:ring-2 focus:ring-emerald-500 transition">
+                </div>
+                <button onclick="handleLogin()" class="w-full bg-emerald-600 text-white py-4 rounded-2xl font-bold shadow-lg shadow-emerald-200 hover:bg-emerald-700 transition">Masuk ke Panel Guru</button>
+            </div>
+            
+            <p class="text-center mt-6 text-[10px] text-slate-400 uppercase tracking-widest font-bold">© 2026 rezaeputra</p>
+            <div class="mt-6 flex flex-col items-center gap-2 text-sm text-emerald-600 font-medium">
+    <button type="button" onclick="toggleModal('modal-install')" class="hover:text-emerald-700 hover:underline">
+        <i class="fa-solid fa-mobile-screen-button mr-1"></i> Cara Install di HP Android
+    </button>
+    <button type="button" onclick="toggleModal('modal-koordinator')" class="hover:text-emerald-700 hover:underline">
+        <i class="fa-solid fa-user-shield mr-1"></i> Masuk sebagai Koordinator
+    </button>
+</div>
+        </div>
+    </div>
+    
+    <div id="screen-main" class="hidden flex flex-col md:flex-row min-h-screen">
+        <nav id="sidebar" class="w-full md:w-64 bg-white border-r border-slate-200 flex-shrink-0 z-40">
+            <div class="p-6">
+                <h1 class="text-2xl font-bold text-emerald-600 flex items-center gap-2">
+                    <i class="fa-solid fa-quran"></i> E-Tahfidz
+                </h1>
+                <div id="user-badge" class="mt-2 flex items-center gap-2 bg-emerald-50 p-2 rounded-lg">
+                    <div class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
+                    <span id="display-role" class="text-[10px] font-bold text-emerald-700 uppercase">Santri</span>
+                </div>
+            </div>
+            
+            <div class="px-4 space-y-1 mb-6">
+    <button onclick="nav('dashboard')" id="nav-dashboard" class="sidebar-link active w-full flex items-center gap-3 px-4 py-3 rounded-xl text-slate-600 hover:bg-emerald-50 transition duration-200">
+        <i class="fa-solid fa-house-chimney w-5"></i> Dashboard
+    </button>
+    
+    <button onclick="bukaMenuDataHafalan()" id="nav-data" class="sidebar-link w-full flex items-center gap-3 px-4 py-3 rounded-xl text-slate-600 hover:bg-emerald-50 transition duration-200">
+        <i class="fa-solid fa-book-open w-5"></i> Data Hafalan
+    </button>
+    
+    <button onclick="bukaMenuMurojaah()" id="nav-murojaah" class="sidebar-link w-full flex items-center gap-3 px-4 py-3 rounded-xl text-slate-600 hover:bg-emerald-50 transition duration-200">
+    <i class="fa-solid fa-arrows-rotate w-5"></i> Murojaah
+</button>
+    
+    <div id="menu-guru-container" class="pt-4 mt-4 border-t border-slate-100 hidden">
+        <p class="px-4 mb-2 text-[10px] font-bold text-slate-400 uppercase tracking-widest">Admin Panel</p>
+        <button onclick="nav('guru')" id="nav-guru" class="sidebar-link w-full flex items-center gap-3 px-4 py-3 rounded-xl text-emerald-700 font-bold hover:bg-emerald-50 transition duration-200">
+            <i class="fa-solid fa-user-tie w-5"></i> Panel Pengajar
+        </button>
+    </div>
+
+    <div class="pt-4 mt-4 border-t border-slate-100">
+        <button onclick="logout()" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-red-500 hover:bg-red-50 transition duration-200">
+            <i class="fa-solid fa-right-from-bracket w-5"></i> Keluar
+        </button>
+    </div>
+</div>
+        </nav>
+
+        <main class="flex-1 min-w-0 overflow-auto h-screen p-4 md:p-8">
+            <header class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
+                <div>
+                    <h2 id="welcome-text" class="text-2xl font-bold text-slate-800">Assalamu'alaikum</h2>
+                    <p class="text-slate-500" id="current-user-name">Memuat data...</p>
+                </div>
+            </header>
+
+            <section id="sec-dashboard" class="content-sec space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-emerald-600 p-6 rounded-3xl text-white shadow-lg">
+                        <p class="opacity-80 text-sm">Total Setoran</p>
+                        <h3 id="stat-total" class="text-4xl font-bold mt-1">0</h3>
+                    </div>
+                    <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200">
+                        <p class="text-slate-500 text-sm">Hafalan Mumtaz (A)</p>
+                        <h3 id="stat-percentage" class="text-4xl font-bold mt-1 text-emerald-600">0%</h3>
+                    </div>
+                    <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200">
+                        <p class="text-slate-500 text-sm">Setoran Terakhir</p>
+                        <h3 id="stat-last-materi" class="text-xl font-bold mt-2 text-slate-800">-</h3>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200">
+                        <h4 class="font-bold mb-4">Pencapaian Terbaru</h4>
+                        <div id="recent-activities" class="space-y-4"></div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="sec-data" class="content-sec hidden space-y-6">
+    <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+        
+        <div id="header-data-guru" class="p-6 border-b border-slate-100 flex justify-between items-center bg-emerald-50">
+    <h2 class="font-bold text-emerald-800">Rekap Hafalan Siswa</h2>
+    </div>
+        
+        <div id="view-list-siswa" class="overflow-x-auto">
+            <table class="w-full text-left">
+                <thead class="bg-slate-50 text-slate-500 text-xs uppercase font-bold">
+                    <tr>
+                        <th class="p-4">Nama Santri</th>
+                        <th class="p-4">Hafalan Terakhir</th>
+                        <th class="p-4">Tanggal Setoran</th>
+                        <th class="p-4 text-center">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="history-table-list" class="text-sm">
+                    <tr><td colspan="4" class="text-center p-6 text-slate-500">Klik "Tarik Data" untuk memuat daftar siswa.</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div id="view-detail-siswa" class="hidden">
+            <div class="p-4 bg-slate-50 border-b border-slate-100 flex items-center gap-4">
+                <button onclick="kembaliKeListSiswa()" class="text-emerald-600 hover:text-emerald-800 font-bold px-3 py-1 rounded-lg hover:bg-emerald-100 transition-all">
+                    <i class="fa-solid fa-arrow-left mr-2"></i>Kembali
+                </button>
+                <h3 class="font-bold text-slate-800 text-lg" id="judul-detail-nama">Nama Siswa</h3>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left">
+                    <thead class="bg-emerald-600 text-white text-xs uppercase font-bold">
+                        <tr>
+                            <th class="p-4">Tanggal</th>
+                            <th class="p-4">Surah/Juz</th>
+                            <th class="p-4">Ayat</th>
+                            <th class="p-4">Kelancaran</th>
+                            <th class="p-4">Tajwid</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-table-detail" class="text-sm">
+                        </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<section id="sec-murojaah" class="content-sec hidden space-y-6">
+    <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+        
+        <div class="p-6 border-b border-slate-100 flex justify-between items-center bg-emerald-50">
+            <div class="flex items-center gap-3">
+                <i class="fa-solid fa-arrows-rotate text-emerald-600 text-xl"></i>
+                <h2 class="text-lg font-bold text-slate-800">Rekap Murojaah Siswa</h2>
+            </div>
+        </div>
+
+        <div id="view-list-murojaah" class="overflow-x-auto">
+            <table class="w-full text-left">
+                <thead class="bg-slate-50 text-slate-500 text-xs uppercase font-bold">
+                    <tr>
+                        <th class="p-4">Nama Santri</th>
+                        <th class="p-4">Murojaah Terakhir</th>
+                        <th class="p-4">Tanggal</th>
+                        <th class="p-4 text-center">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="murojaah-list-table" class="text-sm">
+                    <tr><td colspan="4" class="text-center p-6 text-slate-500">Memuat data...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div id="view-detail-murojaah" class="hidden">
+            <div class="p-4 bg-slate-50 border-b border-slate-100 flex items-center gap-4">
+                <button onclick="kembaliKeListMurojaah()" class="text-emerald-600 hover:text-emerald-800 font-bold px-3 py-1 rounded-lg hover:bg-emerald-100 transition-all">
+                    <i class="fa-solid fa-arrow-left mr-2"></i>Kembali
+                </button>
+                <h3 class="font-bold text-slate-800 text-lg" id="judul-detail-murojaah">Nama Siswa</h3>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left">
+                    <thead class="bg-emerald-600 text-white text-xs uppercase font-bold">
+                        <tr>
+                            <th class="p-4">Tanggal</th>
+                            <th class="p-4">Surah / Materi Murojaah</th>
+                            <th class="p-4">Nama Ustadz/Guru</th>
+                        </tr>
+                    </thead>
+                    <tbody id="murojaah-detail-table" class="text-sm">
+                        </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+            <section id="sec-guru" class="content-sec hidden">
+                <div class="max-w-2xl mx-auto space-y-8">
+                    <div class="bg-white p-8 rounded-3xl shadow-lg border border-slate-200">
+                        <div class="flex items-center gap-3 mb-6">
+                            <i class="fa-solid fa-pen-to-square text-emerald-600 text-xl"></i>
+                            <h2 class="text-lg font-bold text-slate-800">Input Progress Santri</h2>
+                        </div>
+                        <form id="input-form" class="space-y-4">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <select id="filterKelas" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm rounded-lg focus:ring-emerald-500 focus:border-emerald-500 block p-3">
+                                        <option value="">-- Pilih Kelas --</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <select id="pilihNama" name="nama" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm rounded-lg focus:ring-emerald-500 focus:border-emerald-500 block p-3">
+                                        <option value="">-- Pilih Nama Santri --</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <input type="text" id="input-nis" name="nis" readonly placeholder="NIS (Otomatis)" class="w-full bg-slate-100 border border-slate-200 text-slate-500 text-sm rounded-lg block p-3 cursor-not-allowed">
+                                </div>
+                                <div>
+                                    <input type="date" id="input-date" name="tanggal" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm rounded-lg focus:ring-emerald-500 focus:border-emerald-500 block p-3">
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <input type="text" name="materi" placeholder="Surah / Juz" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm rounded-lg focus:ring-emerald-500 focus:border-emerald-500 block p-3" required>
+                                </div>
+                                <div>
+                                    <input type="text" name="ayat" placeholder="Ayat (Contoh: 1-10)" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm rounded-lg focus:ring-emerald-500 focus:border-emerald-500 block p-3" required>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <select name="tajwid" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm rounded-lg focus:ring-emerald-500 focus:border-emerald-500 block p-3">
+                                        <option value="Mumtaz (A)">Mumtaz (A)</option>
+                                        <option value="Jayyid (B)">Jayyid (B)</option>
+                                        <option value="Maqbul (C)">Maqbul (C)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <select name="kelancaran" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm rounded-lg focus:ring-emerald-500 focus:border-emerald-500 block p-3">
+                                        <option value="Lancar">Lancar</option>
+                                        <option value="Kurang Lancar">Kurang Lancar</option>
+                                        <option value="Terbata-bata">Terbata-bata</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <button type="submit" class="w-full text-white bg-emerald-600 hover:bg-emerald-700 focus:ring-4 focus:outline-none focus:ring-emerald-300 font-medium rounded-lg text-sm px-5 py-3 text-center mt-4">
+                                Simpan Setoran
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="bg-emerald-50 p-8 rounded-3xl shadow-sm border border-emerald-100 relative overflow-hidden">
+    <div class="absolute -right-10 -top-10 opacity-10">
+        <i class="fa-solid fa-arrows-rotate text-9xl text-emerald-800"></i>
+    </div>
+
+    <div class="flex items-center gap-3 mb-6 relative z-10">
+        <i class="fa-solid fa-bullhorn text-emerald-600 text-xl"></i>
+        <h2 class="text-lg font-bold text-emerald-900">Input Murojaah Harian (Per Siswa)</h2>
+    </div>
+
+    <form id="murojaah-form-siswa" class="space-y-4 relative z-10">
+        <input type="hidden" id="murojaah-guru-name" name="namaGuru">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+                <label class="text-xs font-bold text-emerald-700 uppercase ml-1 mb-1 block">Kelas</label>
+                <select id="murojaah-kelas-siswa" name="kelas" class="w-full bg-white border border-emerald-200 text-slate-800 text-sm rounded-lg focus:ring-emerald-500 focus:border-emerald-500 block p-3 shadow-sm" required>
+                    <option value="">-- Pilih Kelas --</option>
+                </select>
+            </div>
+            <div>
+                <label class="text-xs font-bold text-emerald-700 uppercase ml-1 mb-1 block">Nama Santri</label>
+                <select id="murojaah-nama-siswa" name="nama" class="w-full bg-white border border-emerald-200 text-slate-800 text-sm rounded-lg focus:ring-emerald-500 focus:border-emerald-500 block p-3 shadow-sm" required>
+                    <option value="">-- Pilih Santri --</option>
+                </select>
+            </div>
+            <div>
+                <label class="text-xs font-bold text-emerald-700 uppercase ml-1 mb-1 block">NIS Santri</label>
+                <input type="text" id="murojaah-nis-siswa" name="nis" readonly class="w-full bg-slate-100 border border-slate-200 text-slate-500 text-sm rounded-lg block p-3 cursor-not-allowed">
+            </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <label class="text-xs font-bold text-emerald-700 uppercase ml-1 mb-1 block">Tanggal Murojaah</label>
+                <input type="date" id="murojaah-date-siswa" name="tanggal" class="w-full bg-white border border-emerald-200 text-slate-800 text-sm rounded-lg focus:ring-emerald-500 focus:border-emerald-500 block p-3 shadow-sm" required>
+            </div>
+            <div>
+                <label class="text-xs font-bold text-emerald-700 uppercase ml-1 mb-1 block">Surah / Materi Murojaah</label>
+                <input type="text" id="murojaah-surah-siswa" name="surah" placeholder="Contoh: Al-Baqarah 1-20" class="w-full bg-white border border-emerald-200 text-slate-800 text-sm rounded-lg focus:ring-emerald-500 focus:border-emerald-500 block p-3 shadow-sm" required>            </div>
+        </div>
+        <button type="submit" class="w-full text-white bg-emerald-600 hover:bg-emerald-700 shadow-lg shadow-emerald-200 focus:ring-4 focus:outline-none focus:ring-emerald-300 font-bold rounded-lg text-sm px-5 py-4 text-center mt-4 transition-all">
+            <i class="fa-solid fa-paper-plane mr-2"></i> Simpan Data Murojaah
+        </button>
+    </form>
+</div>
+                </div>
+            </section>
+
+            <section id="sec-placeholder" class="content-sec hidden p-12 text-center bg-white rounded-3xl border border-dashed border-slate-300">
+                <h4 class="font-bold text-slate-400">Halaman tidak ditemukan</h4>
+            </section>
+        </main>
+    </div>
+
+    <div id="loader" class="hidden fixed inset-0 bg-white bg-opacity-90 z-[300] flex flex-col items-center justify-center">
+        <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-emerald-600 mb-4"></div>
+        <p class="text-emerald-700 font-bold">Memproses Data...</p>
+    </div>
+
+    <div id="toast" class="fixed bottom-8 right-8 bg-slate-800 text-white px-6 py-4 rounded-2xl shadow-2xl transform translate-y-32 transition-transform duration-500 z-[310] flex items-center gap-3">
+        <span id="toast-msg">Sukses!</span>
+    </div>
+
+    <div id="modal-install" class="fixed inset-0 bg-slate-900/50 hidden flex items-center justify-center z-[250] px-4">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm p-6 relative">
+        <button onclick="toggleModal('modal-install')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600">
+            <i class="fa-solid fa-xmark text-xl"></i>
+        </button>
+        <h3 class="text-lg font-bold text-slate-800 mb-4">Cara Install Aplikasi</h3>
+        <ol class="list-decimal list-inside space-y-2 text-slate-600 text-sm">
+            <li>Buka link aplikasi ini di browser <strong>Google Chrome</strong> HP Android Anda.</li>
+            <li>Ketuk ikon <strong>Tiga Titik</strong> di pojok kanan atas browser.</li>
+            <li>Pilih menu <strong>"Tambahkan ke Layar Utama"</strong> (Add to Home Screen) atau <strong>"Install Aplikasi"</strong>.</li>
+            <li>Ikuti petunjuk di layar, lalu cek layar utama (Home) HP Anda.</li>
+        </ol>
+        <button onclick="toggleModal('modal-install')" class="mt-6 w-full bg-emerald-100 text-emerald-700 font-bold py-2 rounded-lg hover:bg-emerald-200">Mengerti</button>
+    </div>
+</div>
+
+<div id="modal-koordinator" class="fixed inset-0 bg-slate-900/50 hidden flex items-center justify-center z-[250] px-4">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm p-6 relative">
+        <button onclick="toggleModal('modal-koordinator')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600">
+            <i class="fa-solid fa-xmark text-xl"></i>
+        </button>
+        <h3 class="text-lg font-bold text-slate-800 mb-4">Login Koordinator</h3>
+        <input type="password" id="pin-koordinator" placeholder="Masukkan PIN Koordinator" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm rounded-lg focus:ring-emerald-500 focus:border-emerald-500 block p-3 mb-4">
+        <button onclick="loginKoordinator()" class="w-full bg-emerald-600 text-white font-bold py-3 rounded-lg hover:bg-emerald-700">Masuk</button>
+    </div>
+</div>
+
+    <script>
+        const API_URL = "https://script.google.com/macros/s/AKfycbzA5jEv9VCC607eVAWmRYXzon5Ca0bvG3peEeKBTJTFrUvu5zzIZoUuJs35IFEESL6_/exec";
+        
+        let currentRole = 'santri';
+        let loggedUser = null;
+        let dataMasterSantri = []; 
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js').catch(err => console.log('SW Error:', err));
+            });
+        }
+
+        function setLoginRole(role) {
+            currentRole = role;
+            document.getElementById('btn-role-santri').className = role === 'santri' ? 'flex-1 py-3 rounded-xl text-sm font-bold bg-white shadow-sm text-emerald-600' : 'flex-1 py-3 rounded-xl text-sm font-bold text-slate-500';
+            document.getElementById('btn-role-guru').className = role === 'guru' ? 'flex-1 py-3 rounded-xl text-sm font-bold bg-white shadow-sm text-emerald-600' : 'flex-1 py-3 rounded-xl text-sm font-bold text-slate-500';
+            document.getElementById('form-santri').classList.toggle('hidden', role !== 'santri');
+            document.getElementById('form-guru').classList.toggle('hidden', role !== 'guru');
+        }
+
+        async function handleLogin() {
+    toggleLoading(true);
+    
+    // Ambil semua value dari form (Sesuaikan ID dengan yang ada di HTML Anda)
+    const nis = document.getElementById('login-nis') ? document.getElementById('login-nis').value : '';
+    const guruId = document.getElementById('login-guru-id') ? document.getElementById('login-guru-id').value : '';
+    const guruPass = document.getElementById('login-guru-pass') ? document.getElementById('login-guru-pass').value : '';
+
+    let payloadData = {};
+    let actionType = "";
+
+    // 1. CEK ROLE DAN SIAPKAN PAYLOAD
+    if (currentRole === 'guru') {
+        if (!guruId || !guruPass) { showToast("Isi ID dan Password Guru!"); toggleLoading(false); return; }
+        actionType = "loginGuru";
+        payloadData = { guruId: guruId, password: guruPass };
+        
+    } else if (currentRole === 'koordinator') {
+        // Asumsi Koordinator menggunakan form input ID & Password yang sama dengan Guru
+        if (!guruId || !guruPass) { showToast("Isi ID dan Password Koordinator!"); toggleLoading(false); return; }
+        actionType = "loginKoordinator"; 
+        payloadData = { koordinatorId: guruId, password: guruPass }; // Sesuaikan key payload dengan Code.gs Anda
+        
+    } else {
+        // Jika currentRole adalah 'siswa' atau 'santri'
+        if (!nis) { showToast("Masukkan NIS!"); toggleLoading(false); return; }
+        actionType = "loginSantri";
+        payloadData = { nis: nis };
+    }
+
+    // 2. KIRIM KE SERVER
+    try {
+        const response = await fetch(API_URL, { // Pastikan variabel Anda API_URL atau SCRIPT_URL
+            method: 'POST',
+            body: JSON.stringify({ action: actionType, payload: payloadData })
+        });
+        const data = await response.json();
+        
+        // 3. PROSES JIKA SUKSES
+        if (data.success) {
+            
+            // 👇 --- SUNTIKAN SISTEM TOKEN (LOCAL STORAGE) --- 👇
+            localStorage.setItem("isLoggedIn", "true");
+            localStorage.setItem("userRole", currentRole);
+            
+            // Simpan nama yang dikirim dari Code.gs (Bisa data.nama atau data.namaGuru)
+            if (data.nama) {
+                localStorage.setItem("namaUser", data.nama);
+            }
+            if (data.nis) {
+                localStorage.setItem("nis", data.nis);
+            }
+            // 👆 ---------------------------------------------- 👆
+
+            if (data.user) {
+    localStorage.setItem("dataUser", JSON.stringify(data.user));
+}
+if (data.riwayat) {
+    localStorage.setItem("riwayatSantri", JSON.stringify(data.riwayat));
+}
+if (data.murojaah) {
+    localStorage.setItem("murojaahSantri", JSON.stringify(data.murojaah));
+}
+
+            // Panggil fungsi perubahan UI yang sudah Anda buat
+            loginSuccess(currentRole, data);
+            
+        } else {
+            showToast(data.message || "Gagal login.");
+            toggleLoading(false);
+        }
+    } catch (error) {
+        showToast("Koneksi gagal.");
+        toggleLoading(false);
+    }
+}
+
+        function loginSuccess(role, data) {
+            loggedUser = data;
+            document.getElementById('screen-login').classList.add('hidden');
+            document.getElementById('screen-main').classList.remove('hidden');
+            document.getElementById('display-role').innerText = role;
+            document.getElementById('menu-guru-container').classList.toggle('hidden', role !== 'guru');
+            
+            if (role === 'santri') {
+                renderDashboard(data.user, data.riwayat);
+                renderMurojaah(data.murojaah); // [FITUR BARU] Tampilkan Murojaah
+                nav('dashboard');
+                toggleLoading(false);
+                showToast("Berhasil masuk!");
+            } else {
+                document.getElementById('current-user-name').innerText = "Ustadz " + (data.nama || "");
+                // [FITUR BARU] Set nama guru untuk form murojaah
+                document.getElementById('murojaah-guru-name').value = data.nama || ""; 
+                nav('guru');
+                tampilkanMenuGuru();
+                
+                toggleLoading(false); 
+                showToast("Berhasil masuk! Menyiapkan data...");
+                fetchDataSantri(); 
+            }
+        }
+
+        async function fetchDataSantri() {
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    body: JSON.stringify({ action: "getSantriList" }) 
+                });
+                const textData = await response.text(); 
+                const data = JSON.parse(textData); 
+                
+                if (data.success) {
+                    dataMasterSantri = data.data; 
+                    
+                    const filterKelas = document.getElementById('filterKelas');
+                    const filterKelasMurojaah = document.getElementById('murojaah-kelas-siswa');
+                    const kelasUnik = [...new Set(dataMasterSantri.map(s => s.kelas))].sort();
+
+                    console.log("Apakah Dropdown Murojaah Terdeteksi?", filterKelasMurojaah);
+                    console.log("Isi Kelas Unik:", kelasUnik);
+
+                    if (filterKelas) {
+                        filterKelas.innerHTML = '<option value="">-- Pilih Kelas --</option>';
+                        kelasUnik.forEach(namaKelas => {
+                            if(namaKelas && namaKelas.trim() !== "") {
+                                filterKelas.innerHTML += `<option value="${namaKelas}">${namaKelas}</option>`;
+                            }
+                        });
+                    }
+
+                    // [FITUR BARU] Isi otomatis dropdown kelas di form Murojaah
+                    if (filterKelasMurojaah) {
+                        filterKelasMurojaah.innerHTML = '<option value="">-- Pilih Kelas --</option>';
+                        kelasUnik.forEach(namaKelas => {
+                            if(namaKelas && namaKelas.trim() !== "") {
+                                filterKelasMurojaah.innerHTML += `<option value="${namaKelas}">${namaKelas}</option>`;
+                            }
+                        });
+                    }
+                    
+                    setTimeout(() => showToast("Data Santri dan Kelas Siap!"), 1000);
+                } else {
+                    alert("ALARM DARI DATABASE: " + data.message);
+                }
+            } catch (error) {
+                alert("ALARM JAVASCRIPT: " + error.message);
+            }
+        }
+
+        // Tambahkan inisialisasi di dalam DOMContentLoaded
+document.addEventListener('DOMContentLoaded', () => {
+    const filterKelas = document.getElementById('filterKelas');
+    const pilihNama = document.getElementById('pilihNama');
+    const inputNis = document.getElementById('input-nis');
+
+    const kelasMurojaah = document.getElementById('murojaah-kelas-siswa');
+    const namaMurojaah = document.getElementById('murojaah-nama-siswa');
+    const nisMurojaah = document.getElementById('murojaah-nis-siswa');
+
+    if(filterKelas && pilihNama && inputNis) {
+        filterKelas.addEventListener('change', function() {
+            const kelasDipilih = this.value;
+            pilihNama.innerHTML = '<option value="">-- Pilih Nama --</option>';
+            inputNis.value = "";
+            if (!kelasDipilih) return;
+            const santriFiltered = dataMasterSantri.filter(s => s.kelas === kelasDipilih);
+            santriFiltered.forEach(s => {
+                pilihNama.innerHTML += `<option value="${s.nama}">${s.nama}</option>`;
+            });
+        });
+
+        pilihNama.addEventListener('change', function() {
+            const santri = dataMasterSantri.find(s => s.nama === this.value);
+            inputNis.value = santri ? santri.nis : "";
+        });
+    }
+
+    // --- Murojaah per siswa ---
+    if(kelasMurojaah && namaMurojaah && nisMurojaah) {
+
+        // isi dropdown kelas murojaah siswa
+        const kelasUnik = [...new Set(dataMasterSantri.map(s => s.kelas))].sort();
+        kelasMurojaah.innerHTML = '<option value="">-- Pilih Kelas --</option>';
+        kelasUnik.forEach(namaKelas => {
+            if(namaKelas && namaKelas.trim()) {
+                kelasMurojaah.innerHTML += `<option value="${namaKelas}">${namaKelas}</option>`;
+            }
+        });
+
+        kelasMurojaah.addEventListener('change', function() {
+            const kelas = this.value;
+            namaMurojaah.innerHTML = '<option value="">-- Pilih Nama --</option>';
+            nisMurojaah.value = "";
+            if(!kelas) return;
+            const list = dataMasterSantri.filter(s => s.kelas === kelas);
+            list.forEach(s => {
+                namaMurojaah.innerHTML += `<option value="${s.nama}">${s.nama}</option>`;
+            });
+        });
+
+        namaMurojaah.addEventListener('change', function() {
+            const santri = dataMasterSantri.find(s => s.nama === this.value);
+            nisMurojaah.value = santri ? santri.nis : "";
+        });
+    }
+});
+
+        function nav(page) {
+            document.querySelectorAll('.content-sec').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.sidebar-link').forEach(el => {
+                el.classList.remove('active', 'bg-emerald-50', 'text-emerald-700');
+                if(!el.id.includes('guru')) el.classList.add('text-slate-600');
+            });
+
+            const target = document.getElementById('sec-' + page);
+            if (target) {
+                target.classList.remove('hidden');
+            } else {
+                document.getElementById('sec-placeholder').classList.remove('hidden');
+            }
+
+            const btn = document.getElementById('nav-' + page);
+            if(btn) {
+                btn.classList.add('active', 'bg-emerald-50');
+                if(page === 'guru') btn.classList.add('text-emerald-700');
+            }
+        }
+
+        function logout() {
+    // Bersihkan semua data di LocalStorage
+    localStorage.clear();
+    
+    // Refresh halaman untuk kembali ke tampilan login awal
+    window.location.reload();
+}
+
+        function renderDashboard(user, riwayat) {
+    // 👇 --- PROTEKSI DATA ANTI-ERROR --- 👇
+    if (!user) {
+        user = { 
+            nama: localStorage.getItem("namaUser") || "Santri" 
+        };
+    }
+    
+    if (!riwayat) {
+        riwayat = []; // Jadikan array kosong agar filter & forEach tidak error
+    }
+    // 👆 -------------------------------- 👆
+
+    // 1. Kumpulkan semua elemen HTML
+    let elUserName = document.getElementById('current-user-name');
+    let elStatTotal = document.getElementById('stat-total');
+    let elStatPercentage = document.getElementById('stat-percentage');
+    let elStatLastMateri = document.getElementById('stat-last-materi');
+    let tbody = document.getElementById('history-table');
+    let recentDiv = document.getElementById('recent-activities');
+
+    // 2. Kalkulasi Data
+    let aCount = riwayat.filter(r => r.tajwid === 'A' || r.tajwid === 'Mumtaz (A)').length;
+    let percentage = riwayat.length ? Math.round((aCount / riwayat.length) * 100) : 0;
+    let recentHtml = '';
+
+    // 3. Masukkan ke HTML HANYA JIKA ELEMENNYA DITEMUKAN (Sensor aktif)
+    if (elUserName) elUserName.innerText = user.nama;
+    if (elStatTotal) elStatTotal.innerText = riwayat.length;
+    if (elStatPercentage) elStatPercentage.innerText = percentage + '%';
+    if (elStatLastMateri) elStatLastMateri.innerText = riwayat.length ? riwayat[0].materi : '-';
+
+    // 4. Siapkan Tabel
+    if (tbody) {
+        tbody.innerHTML = ''; // Kosongkan tabel HANYA jika tabelnya ada
+    }
+
+    // 5. Looping Data
+    riwayat.forEach((r, index) => {
+        // Tambahkan ke tabel HANYA jika tabelnya ada
+        if (tbody) {
+            tbody.innerHTML += `
+                <tr class="border-b border-slate-100">
+                    <td class="p-4">${r.tanggal}</td>
+                    <td class="p-4 font-bold text-emerald-600">${r.materi}</td>
+                    <td class="p-4">${r.ayat}</td>
+                    <td class="p-4">${r.kelancaran}</td>
+                    <td class="p-4 font-bold">${r.tajwid}</td>
+                </tr>
+            `;
+        }
+        
+        // Siapkan data aktivitas terbaru
+        if(index < 3) {
+            recentHtml += `
+                <div class="flex items-center gap-4 border-b border-slate-50 pb-3">
+                    <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-check"></i></div>
+                    <div>
+                        <p class="font-bold text-slate-800">${r.materi} (${r.ayat})</p>
+                        <p class="text-xs text-slate-500">${r.tanggal}</p>
+                    </div>
+                </div>
+            `;
+        }
+    });
+
+    // 6. Masukkan aktivitas terbaru HANYA JIKA elemennya ada
+    if (recentDiv) {
+        recentDiv.innerHTML = recentHtml || '<p class="text-sm text-slate-500">Belum ada data.</p>';
+    }
+}
+
+        // [FITUR BARU] Fungsi render tabel murojaah untuk santri
+        function renderMurojaah(murojaahData) {
+            let tbody = document.getElementById('murojaah-table');
+            if(!tbody) return;
+            tbody.innerHTML = '';
+
+            if(!murojaahData || murojaahData.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="3" class="p-4 text-center text-slate-500 italic">Belum ada target murojaah untuk kelas ini.</td></tr>';
+                return;
+            }
+
+            murojaahData.forEach(m => {
+                tbody.innerHTML += `
+                    <tr class="border-b border-slate-100 hover:bg-slate-50 transition">
+                        <td class="p-4 text-slate-500 whitespace-nowrap">${m.tanggal}</td>
+                        <td class="p-4 font-bold text-emerald-600">${m.surah}</td>
+                        <td class="p-4 text-slate-600"><span class="bg-slate-100 px-3 py-1 rounded-full text-xs font-bold border border-slate-200">Ust. ${m.guru}</span></td>
+                    </tr>
+                `;
+            });
+        }
+
+        // --- SUBMIT FORM DATA SETORAN ---
+       const inputForm = document.getElementById('input-form');
+if (inputForm) {
+    inputForm.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        toggleLoading(true);
+        
+        // Mengambil semua data dari form input
+        const formData = Object.fromEntries(new FormData(this).entries());
+        const namaGuruAktif = localStorage.getItem("namaUser");
+        // 👇 --- SUNTIKAN KODE BARU DI SINI --- 👇
+        // Pastikan Anda menyesuaikan 'namaGuru' dengan variabel atau localStorage Anda
+        // Contoh jika Anda menyimpan nama guru di localStorage saat login:
+        formData.namaGuru = localStorage.getItem("namaUser"); 
+        // 👆 ----------------------------------- 👆
+        formData.namaGuru = namaGuruAktif || "Tanpa Nama";
+
+        try {
+            const response = await fetch(API_URL, {
+                method: 'POST',
+                body: JSON.stringify({ action: "saveData", payload: formData })
+            });
+            const data = await response.json();
+            if(data.success) {
+                showToast("Data Tersimpan!");
+                this.reset();
+                document.getElementById('input-date').value = new Date().toISOString().split('T')[0];
+                if(document.getElementById('pilihNama')) document.getElementById('pilihNama').innerHTML = '<option value="">-- Pilih Nama --</option>';
+            } else {
+                showToast("Gagal: " + data.message);
+            }
+        } catch (error) {
+            showToast("Koneksi gagal.");
+        } finally {
+            toggleLoading(false);
+        }
+    });
+}
+
+        // --- [FITUR BARU] SUBMIT FORM DATA MUROJAAH ---
+        const murojaahForm = document.getElementById('murojaah-form-siswa'); // [PERBAIKAN 1] Sesuaikan ID Form
+if (murojaahForm) {
+    murojaahForm.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        // Pastikan fungsi toggleLoading() memang sudah ada di script Anda
+        if (typeof toggleLoading === "function") toggleLoading(true);
+        
+        // Mengambil semua data dari input HTML secara otomatis
+        const rawData = Object.fromEntries(new FormData(this).entries());
+        
+        // [PERBAIKAN 2] Menyesuaikan format data agar dikenali oleh Code.gs
+        const payloadData = {
+            tanggal: rawData.tanggal,
+            nis: rawData.nis,
+            namaSantri: rawData.nama, // Menjembatani name="nama" di HTML menjadi "namaSantri" untuk server
+            surah: rawData.surah,
+            namaGuru: rawData.namaGuru
+        };
+        
+        try {
+            const response = await fetch(API_URL, {
+                method: 'POST',
+                body: JSON.stringify({ action: "saveMurojaah", payload: payloadData })
+            });
+            const data = await response.json();
+            
+            if(data.success) {
+                // Pastikan fungsi showToast() ada di script Anda
+                if (typeof showToast === "function") showToast("Target Murojaah Berhasil Disebarkan!");
+                else alert("Target Murojaah Berhasil Disebarkan!");
+                
+                this.reset();
+                
+                // [PERBAIKAN 3] Sesuaikan ID input tanggal untuk direset
+                const dateInput = document.getElementById('murojaah-date-siswa');
+                if (dateInput) dateInput.value = new Date().toISOString().split('T')[0];
+                
+                // Biarkan nama guru tetap terisi agar tidak kosong saat input lagi
+                const guruInput = document.getElementById('murojaah-guru-name');
+                if (guruInput) guruInput.value = (typeof loggedUser !== 'undefined' && loggedUser) ? loggedUser.nama : ""; 
+            } else {
+                if (typeof showToast === "function") showToast("Gagal: " + data.message);
+                else alert("Gagal: " + data.message);
+            }
+        } catch (error) {
+            if (typeof showToast === "function") showToast("Koneksi Server Gagal.");
+            else alert("Koneksi Server Gagal.");
+        } finally {
+            if (typeof toggleLoading === "function") toggleLoading(false);
+        }
+    });
+}
+
+        function toggleLoading(show) { document.getElementById('loader').classList.toggle('hidden', !show); }
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            document.getElementById('toast-msg').innerText = msg;
+            t.classList.remove('translate-y-32');
+            setTimeout(() => t.classList.add('translate-y-32'), 3000);
+        }
+
+        window.onload = () => {
+            const today = new Date().toISOString().split('T')[0];
+            const dateInput = document.getElementById('input-date');
+            const dateMurojaah = document.getElementById('murojaah-date');
+            
+            if(dateInput) dateInput.value = today;
+            if(dateMurojaah) dateMurojaah.value = today;
+        };
+
+        // Fungsi untuk buka/tutup pop up
+
+// Fungsi buka/tutup modal
+function toggleModal(modalId) {
+    const modal = document.getElementById(modalId);
+    if (modal) {
+        modal.classList.toggle('hidden');
+    }
+}
+
+// Fungsi Login Koordinator
+function loginKoordinator() {
+    const pin = document.getElementById('pin-koordinator').value;
+    
+    if(pin === "123456") { 
+        document.getElementById('screen-login').classList.add('hidden'); 
+        document.getElementById('page-koordinator').classList.remove('hidden');
+        toggleModal('modal-koordinator');
+        
+        const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        document.getElementById('tgl-rekap-koordinator').innerText = new Date().toLocaleDateString('id-ID', options);
+        document.getElementById('pin-koordinator').value = '';
+
+        // >>> TAMBAHKAN BARIS INI <<<
+        loadDataKoordinator(); // Memulai pengambilan data dari Apps Script
+        
+    } else {
+        alert("PIN Salah! Akses ditolak.");
+    }
+}
+
+// Fungsi Keluar Koordinator
+function keluarKoordinator() {
+    document.getElementById('page-koordinator').classList.add('hidden');
+    // Munculkan lagi halaman login
+    document.getElementById('screen-login').classList.remove('hidden'); 
+}
+
+
+// Ganti dengan URL Web App Google Apps Script Anda yang terbaru
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzA5jEv9VCC607eVAWmRYXzon5Ca0bvG3peEeKBTJTFrUvu5zzIZoUuJs35IFEESL6_/exec"; 
+
+async function loadDataKoordinator() {
+    const listGuru = document.getElementById('list-guru-belum');
+    const listSantri = document.getElementById('list-santri-belum');
+
+    // Munculkan animasi loading saat sedang mengambil data
+    listGuru.innerHTML = '<li class="flex justify-center p-4 text-emerald-500"><i class="fa-solid fa-spinner fa-spin text-2xl"></i></li>';
+    listSantri.innerHTML = '<li class="flex justify-center p-4 text-emerald-500"><i class="fa-solid fa-spinner fa-spin text-2xl"></i></li>';
+
+    try {
+        // Memanggil data dari Google Apps Script
+        const response = await fetch(SCRIPT_URL + "?action=getRekapKoordinator");
+        const result = await response.json();
+
+        if (result.status === 'success') {
+            const data = result.data;
+            
+            // 1. Tampilkan List Guru Belum Input
+            if (data.guruBelum.length === 0) {
+                listGuru.innerHTML = '<li class="text-emerald-600 font-bold text-center py-4 bg-emerald-50 rounded-xl"><i class="fa-solid fa-check-circle mr-2"></i>Semua guru sudah input!</li>';
+            } else {
+                listGuru.innerHTML = data.guruBelum.map(guru => 
+                    `<li class="py-2 border-b border-slate-100 last:border-0 flex items-center gap-2"><i class="fa-solid fa-circle-exclamation text-red-400 text-xs"></i>${guru}</li>`
+                ).join('');
+            }
+
+            // 2. Tampilkan List Santri Belum Setor
+            if (data.santriBelum.length === 0) {
+                listSantri.innerHTML = '<li class="text-emerald-600 font-bold text-center py-4 bg-emerald-50 rounded-xl"><i class="fa-solid fa-check-circle mr-2"></i>Semua santri sudah setor!</li>';
+            } else {
+                listSantri.innerHTML = data.santriBelum.map(santri => 
+                    `<li class="py-2 border-b border-slate-100 last:border-0 flex items-center gap-2"><i class="fa-solid fa-clock text-orange-400 text-xs"></i>${santri}</li>`
+                ).join('');
+            }
+        } else {
+            throw new Error(result.message);
+        }
+    } catch (error) {
+        console.error("Error mengambil rekap:", error);
+        listGuru.innerHTML = '<li class="text-red-500 text-center py-2"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Gagal memuat data guru.</li>';
+        listSantri.innerHTML = '<li class="text-red-500 text-center py-2"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Gagal memuat data santri.</li>';
+    }
+}
+// Fungsi ini akan berjalan OTOMATIS setiap kali halaman di-refresh
+// Fungsi ini akan berjalan OTOMATIS setiap kali halaman di-refresh
+window.addEventListener('DOMContentLoaded', () => {
+    const isLoggedIn = localStorage.getItem("isLoggedIn");
+    const role = localStorage.getItem("userRole");
+    const namaUser = localStorage.getItem("namaUser");
+
+    // Jika data login ditemukan
+    if (isLoggedIn === "true" && role && namaUser) {
+        console.log("Sesi ditemukan: " + namaUser + " (" + role + ")");
+        
+        // 👇 --- KODE BARU: Ambil kembali data riwayat yang tadi disimpan --- 👇
+        const savedUser = JSON.parse(localStorage.getItem("dataUser") || "null");
+        const savedRiwayat = JSON.parse(localStorage.getItem("riwayatSantri") || "[]");
+        const savedMurojaah = JSON.parse(localStorage.getItem("murojaahSantri") || "[]");
+        
+        // Buat objek 'data' tiruan yang sekarang SUDAH LENGKAP dengan riwayatnya
+        const fakeData = { 
+            success: true, 
+            nama: namaUser,
+            user: savedUser,
+            riwayat: savedRiwayat,
+            murojaah: savedMurojaah
+        };
+        // 👆 ---------------------------------------------------------------- 👆
+
+        // Langsung panggil fungsi loginSuccess yang sudah Anda miliki
+        // Ini akan menyembunyikan form login dan menampilkan dashboard beserta isinya
+        loginSuccess(role, fakeData);
+        
+        showToast("Selamat datang kembali, " + namaUser);
+    } else {
+        console.log("Tidak ada sesi login aktif.");
+    }
+});
+
+// 1. Fungsi untuk menampilkan tombol "Tarik Data" hanya untuk akun Guru
+// (Panggil fungsi ini di dalam fungsi loginSuccess milik Anda jika role === 'guru')
+function tampilkanMenuGuru() {
+    const headerDataGuru = document.getElementById('header-data-guru');
+    const btnMurojaahGuru = document.getElementById('btn-murojaah-guru');
+    
+    if (headerDataGuru) headerDataGuru.classList.remove('hidden');
+    if (btnMurojaahGuru) btnMurojaahGuru.classList.remove('hidden');
+}
+
+
+
+
+
+// 2. Fungsi memanggil rekap data hafalan (semua santri)
+// Variabel untuk menyimpan data sementara
+let dataHafalanGlobal = [];
+
+// Fungsi menarik data dari database
+async function loadSemuaDataGuru() {
+    const tbodyList = document.getElementById('history-table-list');
+    tbodyList.innerHTML = '<tr><td colspan="4" class="text-center p-6 text-emerald-600"><i class="fa-solid fa-spinner fa-spin text-2xl mb-2"></i><br>Menarik data...</td></tr>';
+    
+    // Pastikan layar List yang terbuka
+    document.getElementById('view-detail-siswa').classList.add('hidden');
+    document.getElementById('view-list-siswa').classList.remove('hidden');
+
+    try {
+        const response = await fetch(API_URL, {
+            method: 'POST',
+            body: JSON.stringify({ action: "getAllHafalan" }) 
+        });
+        const result = await response.json();
+        
+        if (result.success && result.data.length > 0) {
+            dataHafalanGlobal = result.data; // Simpan ke variabel global
+            renderListSiswa(dataHafalanGlobal);
+            showToast("Data berhasil dimuat!");
+        } else {
+            tbodyList.innerHTML = `<tr><td colspan="4" class="text-center p-4 text-slate-500">Belum ada data setoran yang masuk.</td></tr>`;
+        }
+    } catch (error) {
+        tbodyList.innerHTML = `<tr><td colspan="4" class="text-center p-4 text-red-500">Koneksi gagal.</td></tr>`;
+        showToast("Gagal terhubung ke server.");
+    }
+}
+
+// Fungsi untuk mencetak Layar 1 (Daftar Siswa & Hafalan Terakhir)
+// Fungsi untuk mencetak Layar 1 (Daftar Siswa & Hafalan Terakhir)
+function renderListSiswa(semuaData) {
+    const tbodyList = document.getElementById('history-table-list');
+    tbodyList.innerHTML = '';
+
+    // Ambil nama guru yang sedang login (dari input hidden yang ada di HTML Anda)
+    const namaGuruAktif = document.getElementById('murojaah-guru-name').value;
+
+    // 1. FILTER: Hanya ambil data yang diinput oleh guru yang sedang login
+    // (Abaikan jika nama gurunya kosong/berbeda)
+    const dataKhususGuruIni = semuaData.filter(baris => baris.guru === namaGuruAktif);
+
+    // Jika guru ini belum pernah input data sama sekali
+    if (dataKhususGuruIni.length === 0) {
+        tbodyList.innerHTML = `<tr><td colspan="4" class="text-center p-6 text-slate-500">Belum ada data setoran santri yang Anda input.</td></tr>`;
+        return;
+    }
+
+    // 2. KELOMPOKKAN: Satukan riwayat berdasarkan Nama Santri
+    const dataDikelompokkan = {};
+    dataKhususGuruIni.forEach(baris => {
+        if (!dataDikelompokkan[baris.namaSantri]) {
+            dataDikelompokkan[baris.namaSantri] = [];
+        }
+        dataDikelompokkan[baris.namaSantri].push(baris);
+    });
+
+    // 3. CETAK KE TABEL: Tampilkan nama siswa dan hafalan terakhirnya (index 0)
+    for (const namaSantri in dataDikelompokkan) {
+        const riwayatSiswa = dataDikelompokkan[namaSantri];
+        const dataTerakhir = riwayatSiswa[0]; 
+
+        tbodyList.innerHTML += `
+            <tr class="border-b border-slate-100 hover:bg-slate-50 cursor-pointer transition-colors" onclick="bukaDetailSiswa('${namaSantri}')">
+                <td class="p-4 font-bold text-slate-800 flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-xs">
+                        ${namaSantri.charAt(0).toUpperCase()}
+                    </div>
+                    ${namaSantri}
+                </td>
+                <td class="p-4 font-semibold text-emerald-600">${dataTerakhir.materi} <span class="text-xs text-slate-400 font-normal ml-1">(Ayat ${dataTerakhir.ayat})</span></td>
+                <td class="p-4 text-slate-500 text-sm">${dataTerakhir.tanggal}</td>
+                <td class="p-4 text-center">
+                    <button class="text-emerald-600 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 px-4 py-2 rounded-full text-xs font-bold transition-all">
+                        Lihat Rincian <i class="fa-solid fa-chevron-right ml-1"></i>
+                    </button>
+                </td>
+            </tr>
+        `;
+    }
+}
+
+// Fungsi untuk membuka Layar 2 (Detail per Siswa)
+function bukaDetailSiswa(namaSiswaKlik) {
+    // Sembunyikan List, Tampilkan Detail
+    document.getElementById('view-list-siswa').classList.add('hidden');
+    document.getElementById('view-detail-siswa').classList.remove('hidden');
+    
+    // Ubah Judul
+    document.getElementById('judul-detail-nama').innerText = "Riwayat: " + namaSiswaKlik;
+
+    // Filter data khusus siswa yang diklik
+    const riwayatKhusus = dataHafalanGlobal.filter(item => item.namaSantri === namaSiswaKlik);
+    
+    const tbodyDetail = document.getElementById('history-table-detail');
+    tbodyDetail.innerHTML = '';
+
+    riwayatKhusus.forEach(r => {
+        tbodyDetail.innerHTML += `
+            <tr class="border-b border-slate-100 hover:bg-slate-50">
+                <td class="p-4 text-slate-500 whitespace-nowrap">${r.tanggal}</td>
+                <td class="p-4 font-bold text-slate-800">${r.materi}</td>
+                <td class="p-4">${r.ayat}</td>
+                <td class="p-4">${r.kelancaran}</td>
+                <td class="p-4 font-semibold text-emerald-600">${r.tajwid}</td>
+            </tr>
+        `;
+    });
+}
+
+// Fungsi untuk tombol Kembali
+function kembaliKeListSiswa() {
+    document.getElementById('view-detail-siswa').classList.add('hidden');
+    document.getElementById('view-list-siswa').classList.remove('hidden');
+}
+
+// 3. Fungsi memanggil rekap data murojaah (semua santri)
+// 1. Variabel untuk menyimpan data sementara agar tidak bolak-balik narik dari database
+// ===============================
+// GLOBAL MUROJAAH
+// ===============================
+let dataMurojaahGlobal = [];
+
+// ===============================
+// MENU MUROJAAH
+// role yang dipakai: guru / santri
+// ===============================
+function bukaMenuMurojaah() {
+    nav('murojaah');
+
+    const role = (localStorage.getItem('userRole') || '').toLowerCase().trim();
+    const nis = localStorage.getItem('nis');
+    const dataUser = localStorage.getItem('dataUser');
+    const isLoggedIn = localStorage.getItem('isLoggedIn');
+
+    console.log("ROLE MUROJAAH:", role);
+    console.log("NIS:", nis);
+    console.log("DATA USER:", dataUser);
+    console.log("IS LOGGED IN:", isLoggedIn);
+
+    // MODE GURU
+    if (role === 'guru') {
+        console.log("MODE GURU AKTIF");
+        setHeaderMurojaahUntukGuru();
+        loadSemuaMurojaahGuru();
+        return;
+    }
+
+    // MODE SANTRI
+    if (
+        role === 'santri' ||
+        (isLoggedIn === 'true' && !!nis) ||
+        (isLoggedIn === 'true' && !!dataUser)
+    ) {
+        console.log("MODE SANTRI AKTIF");
+        setHeaderMurojaahUntukSantri();
+        loadDataMurojaahKhususSantri();
+        return;
+    }
+
+    console.warn("Role user tidak dikenali.");
+
+    const tbodyList = document.getElementById('murojaah-list-table');
+    if (tbodyList) {
+        tbodyList.innerHTML = `
+            <tr>
+                <td colspan="4" class="text-center p-6 text-slate-500">
+                    Sesi login tidak dikenali. Silakan login ulang.
+                </td>
+            </tr>
+        `;
+    }
+}
+
+// ===============================
+// HEADER GURU
+// ===============================
+function setHeaderMurojaahUntukGuru() {
+    const theadRow = document.querySelector('#view-list-murojaah thead tr');
+    if (!theadRow) return;
+
+    theadRow.innerHTML = `
+        <th class="p-4">Nama Santri</th>
+        <th class="p-4">Murojaah Terakhir</th>
+        <th class="p-4">Tanggal</th>
+        <th class="p-4 text-center">Aksi</th>
+    `;
+}
+
+// ===============================
+// HEADER SANTRI
+// ===============================
+function setHeaderMurojaahUntukSantri() {
+    const theadRow = document.querySelector('#view-list-murojaah thead tr');
+    if (!theadRow) return;
+
+    theadRow.innerHTML = `
+        <th class="p-4">Nama Santri</th>
+        <th class="p-4">Murojaah</th>
+        <th class="p-4">Tanggal</th>
+        <th class="p-4">Ustadz</th>
+    `;
+}
+
+// ===============================
+// AMBIL NAMA GURU AKTIF
+// Prioritas:
+// 1. localStorage namaGuru
+// 2. parameter URL namaGuru
+// 3. current-user-name
+// ===============================
+function getNamaGuruAktifMurojaah() {
+    let namaGuru = localStorage.getItem('namaGuru') || '';
+
+    if (!namaGuru) {
+        const params = new URLSearchParams(window.location.search);
+        namaGuru = params.get('namaGuru') || '';
+    }
+
+    return String(namaGuru).trim();
+}
+
+// ===============================
+// AMBIL NAMA SANTRI AKTIF
+// ===============================
+function getNamaSantriAktifMurojaah() {
+    let namaSantri = localStorage.getItem('namaUser') || '';
+
+    if (!namaSantri) {
+        const currentName = document.getElementById('current-user-name');
+        if (currentName) {
+            namaSantri = (currentName.innerText || currentName.textContent || '').trim();
+        }
+    }
+
+    return String(namaSantri).trim();
+}
+
+// ===============================
+// NORMALISASI NAMA
+// Untuk kasus Ustadz Senja vs Senja
+// ===============================
+function normalisasiNamaMurojaah(nama) {
+    let x = String(nama || '').toLowerCase().trim();
+
+    x = x.replace('ustadz ', '');
+    x = x.replace('ustadz', '');
+    x = x.replace('ustad ', '');
+    x = x.replace('ustad', '');
+    x = x.replace('ust. ', '');
+    x = x.replace('ust.', '');
+    x = x.replace('ust ', '');
+    x = x.replace('ust', '');
+    x = x.replace(/\s+/g, ' ').trim();
+
+    return x;
+}
+
+// ===============================
+// ESCAPE TEXT UNTUK onclick
+// ===============================
+function escapeQuotesMurojaah(text) {
+    return String(text || '')
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, "\\'")
+        .replace(/"/g, '&quot;');
+}
+
+// ===============================
+// PARSE TANGGAL
+// Mendukung:
+// - 2026-04-10
+// - 10/4/2026
+// ===============================
+function parseTanggalMurojaah(tanggal) {
+    const text = String(tanggal || '').trim();
+
+    if (!text) return 0;
+
+    if (/^\d{4}-\d{2}-\d{2}$/.test(text)) {
+        return new Date(text + 'T00:00:00').getTime();
+    }
+
+    if (text.includes('/')) {
+        const parts = text.split('/');
+        if (parts.length === 3) {
+            const dd = parts[0].padStart(2, '0');
+            const mm = parts[1].padStart(2, '0');
+            const yyyy = parts[2];
+            return new Date(`${yyyy}-${mm}-${dd}T00:00:00`).getTime();
+        }
+    }
+
+    const t = new Date(text).getTime();
+    return isNaN(t) ? 0 : t;
+}
+
+// ===============================
+// LOAD DATA MUROJAAH UNTUK GURU
+// ===============================
+async function loadSemuaMurojaahGuru() {
+    console.log("MODE GURU AKTIF");
+   
+
+    const tbodyList = document.getElementById('murojaah-list-table');
+    if (!tbodyList) return;
+
+    tbodyList.innerHTML = `
+        <tr>
+            <td colspan="4" class="text-center p-6 text-emerald-600">
+                <i class="fa-solid fa-spinner fa-spin text-2xl mb-2"></i><br>
+                Menarik data Murojaah...
+            </td>
+        </tr>
+    `;
+
+    document.getElementById('view-detail-murojaah')?.classList.add('hidden');
+    document.getElementById('view-list-murojaah')?.classList.remove('hidden');
+
+    try {
+        const response = await fetch(API_URL, {
+            method: 'POST',
+            body: JSON.stringify({ action: "getAllMurojaah" })
+        });
+
+        const result = await response.json();
+        console.log("RESPONSE getAllMurojaah GURU:", result);
+
+        if (result.success && Array.isArray(result.data)) {
+            dataMurojaahGlobal = result.data;
+            renderListMurojaahGuru(dataMurojaahGlobal);
+
+            if (typeof showToast === "function") {
+                showToast("Data Murojaah berhasil dimuat!");
+            }
+        } else {
+            tbodyList.innerHTML = `
+                <tr>
+                    <td colspan="4" class="text-center p-4 text-slate-500">
+                        Belum ada data murojaah.
+                    </td>
+                </tr>
+            `;
+        }
+    } catch (error) {
+        console.error("ERROR loadSemuaMurojaahGuru:", error);
+        tbodyList.innerHTML = `
+            <tr>
+                <td colspan="4" class="text-center p-4 text-red-500">
+                    Koneksi gagal.
+                </td>
+            </tr>
+        `;
+
+        if (typeof showToast === "function") {
+            showToast("Gagal terhubung ke server.");
+        }
+    }
+}
+
+// ===============================
+// RENDER LIST GURU
+// Tampilkan hanya 1 data terakhir per siswa
+// ===============================
+function renderListMurojaahGuru(semuaData) {
+    const tbodyList = document.getElementById('murojaah-list-table');
+    if (!tbodyList) return;
+
+    tbodyList.innerHTML = '';
+
+    const namaGuruAktifRaw = getNamaGuruAktifMurojaah();
+    const namaGuruAktif = normalisasiNamaMurojaah(namaGuruAktifRaw);
+
+    console.log("NAMA GURU AKTIF RAW:", namaGuruAktifRaw);
+    console.log("NAMA GURU AKTIF NORMAL:", namaGuruAktif);
+
+    const dataGuru = semuaData.filter(item => {
+        const guruDb = normalisasiNamaMurojaah(item.guru || '');
+        return guruDb === namaGuruAktif;
+    });
+
+    console.log("SEMUA DATA GURU INI:", dataGuru);
+
+    if (dataGuru.length === 0) {
+        tbodyList.innerHTML = `
+            <tr>
+                <td colspan="4" class="text-center p-6 text-slate-500">
+                    Belum ada data murojaah santri yang Anda input.
+                </td>
+            </tr>
+        `;
+        return;
+    }
+
+    // Kelompokkan per siswa
+    const grup = {};
+    dataGuru.forEach(item => {
+        const nama = String(item.namaSantri || '').trim();
+        if (!nama) return;
+
+        if (!grup[nama]) grup[nama] = [];
+        grup[nama].push(item);
+    });
+
+    // Ambil data terakhir per siswa
+    for (const namaSantri in grup) {
+        grup[namaSantri].sort((a, b) => parseTanggalMurojaah(b.tanggal) - parseTanggalMurojaah(a.tanggal));
+        const terakhir = grup[namaSantri][0];
+
+        tbodyList.innerHTML += `
+            <tr class="border-b border-slate-100 hover:bg-slate-50 cursor-pointer transition-colors" onclick="bukaDetailMurojaahGuru('${escapeQuotesMurojaah(namaSantri)}')">
+                <td class="p-4 font-bold text-slate-800 flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-xs">
+                        ${namaSantri.charAt(0).toUpperCase()}
+                    </div>
+                    ${namaSantri}
+                </td>
+                <td class="p-4 font-semibold text-emerald-600">${terakhir.surah || '-'}</td>
+                <td class="p-4 text-slate-500 text-sm">${terakhir.tanggal || '-'}</td>
+                <td class="p-4 text-center">
+                    <button class="text-emerald-600 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 px-4 py-2 rounded-full text-xs font-bold transition-all">
+                        Lihat Rincian <i class="fa-solid fa-chevron-right ml-1"></i>
+                    </button>
+                </td>
+            </tr>
+        `;
+    }
+}
+
+// ===============================
+// DETAIL GURU
+// Tampilkan semua history siswa itu
+// khusus guru aktif
+// ===============================
+function bukaDetailMurojaahGuru(namaSiswaKlik) {
+    document.getElementById('view-list-murojaah')?.classList.add('hidden');
+    document.getElementById('view-detail-murojaah')?.classList.remove('hidden');
+
+    const judul = document.getElementById('judul-detail-murojaah');
+    if (judul) {
+        judul.innerText = "Riwayat: " + namaSiswaKlik;
+    }
+
+    const namaGuruAktif = normalisasiNamaMurojaah(getNamaGuruAktifMurojaah());
+
+    const riwayatKhusus = dataMurojaahGlobal.filter(item => {
+        const cocokSiswa = String(item.namaSantri || '').trim() === namaSiswaKlik;
+        const cocokGuru = normalisasiNamaMurojaah(item.guru || '') === namaGuruAktif;
+        return cocokSiswa && cocokGuru;
+    });
+
+    riwayatKhusus.sort((a, b) => parseTanggalMurojaah(b.tanggal) - parseTanggalMurojaah(a.tanggal));
+
+    const tbodyDetail = document.getElementById('murojaah-detail-table');
+    if (!tbodyDetail) return;
+
+    tbodyDetail.innerHTML = '';
+
+    if (riwayatKhusus.length === 0) {
+        tbodyDetail.innerHTML = `
+            <tr>
+                <td colspan="3" class="text-center p-6 text-slate-500">
+                    Belum ada riwayat murojaah siswa ini.
+                </td>
+            </tr>
+        `;
+        return;
+    }
+
+    riwayatKhusus.forEach(r => {
+        tbodyDetail.innerHTML += `
+            <tr class="border-b border-slate-100 hover:bg-slate-50">
+                <td class="p-4 text-slate-500 whitespace-nowrap">${r.tanggal || '-'}</td>
+                <td class="p-4 font-bold text-slate-800">${r.surah || '-'}</td>
+                <td class="p-4 text-slate-600 font-semibold">${r.guru || '-'}</td>
+            </tr>
+        `;
+    });
+}
+
+// ===============================
+// LOAD DATA MUROJAAH UNTUK SANTRI
+// ===============================
+async function loadDataMurojaahKhususSantri() {
+    console.log("MODE SANTRI AKTIF");
+
+    const tbodyList = document.getElementById('murojaah-list-table');
+    if (!tbodyList) return;
+
+    tbodyList.innerHTML = `
+        <tr>
+            <td colspan="4" class="text-center p-6 text-emerald-600">
+                <i class="fa-solid fa-spinner fa-spin text-2xl mb-2"></i><br>
+                Menarik data Murojaah...
+            </td>
+        </tr>
+    `;
+
+    document.getElementById('view-detail-murojaah')?.classList.add('hidden');
+    document.getElementById('view-list-murojaah')?.classList.remove('hidden');
+
+    try {
+        const response = await fetch(API_URL, {
+            method: 'POST',
+            body: JSON.stringify({ action: "getAllMurojaah" })
+        });
+
+        const result = await response.json();
+        console.log("RESPONSE getAllMurojaah SANTRI:", result);
+
+        if (result.success && Array.isArray(result.data)) {
+            dataMurojaahGlobal = result.data;
+            renderListMurojaahSantri(dataMurojaahGlobal);
+        } else {
+            tbodyList.innerHTML = `
+                <tr>
+                    <td colspan="4" class="text-center p-4 text-slate-500">
+                        Belum ada data murojaah.
+                    </td>
+                </tr>
+            `;
+        }
+    } catch (error) {
+        console.error("ERROR loadDataMurojaahKhususSantri:", error);
+        tbodyList.innerHTML = `
+            <tr>
+                <td colspan="4" class="text-center p-4 text-red-500">
+                    Koneksi gagal.
+                </td>
+            </tr>
+        `;
+    }
+}
+
+// ===============================
+// RENDER LIST SANTRI
+// Tampilkan semua data milik santri login
+// tanpa tombol aksi
+// ===============================
+function renderListMurojaahSantri(semuaData) {
+    const tbodyList = document.getElementById('murojaah-list-table');
+    if (!tbodyList) return;
+
+    tbodyList.innerHTML = '';
+
+    let namaSantriAktif = localStorage.getItem('namaUser') || '';
+
+    if (!namaSantriAktif) {
+        try {
+            const dataUser = JSON.parse(localStorage.getItem('dataUser') || '{}');
+            namaSantriAktif = dataUser.nama || '';
+        } catch (e) {
+            console.error("Gagal membaca dataUser:", e);
+        }
+    }
+
+    namaSantriAktif = String(namaSantriAktif).trim().toLowerCase();
+
+    console.log("NAMA SANTRI AKTIF:", namaSantriAktif);
+
+    const dataSantri = semuaData.filter(item => {
+        return String(item.namaSantri || '').trim().toLowerCase() === namaSantriAktif;
+    });
+
+    dataSantri.sort((a, b) => parseTanggalMurojaah(b.tanggal) - parseTanggalMurojaah(a.tanggal));
+
+    console.log("DATA MUROJAAH KHUSUS SANTRI:", dataSantri);
+
+    if (dataSantri.length === 0) {
+        tbodyList.innerHTML = `
+            <tr>
+                <td colspan="4" class="text-center p-6 text-slate-500">
+                    Anda belum memiliki data murojaah.
+                </td>
+            </tr>
+        `;
+        return;
+    }
+
+    dataSantri.forEach(item => {
+        tbodyList.innerHTML += `
+            <tr class="border-b border-slate-100 hover:bg-slate-50">
+                <td class="p-4 font-bold text-slate-800">${item.namaSantri || '-'}</td>
+                <td class="p-4 font-semibold text-emerald-600">${item.surah || '-'}</td>
+                <td class="p-4 text-slate-500 text-sm">${item.tanggal || '-'}</td>
+                <td class="p-4 text-slate-600 font-semibold">${item.guru || '-'}</td>
+            </tr>
+        `;
+    });
+}
+
+// ===============================
+// KEMBALI KE LIST
+// ===============================
+function kembaliKeListMurojaah() {
+    document.getElementById('view-detail-murojaah')?.classList.add('hidden');
+    document.getElementById('view-list-murojaah')?.classList.remove('hidden');
+}
+// Fungsi untuk menarik data khusus untuk satu Siswa yang sedang login
+async function loadDataKhususSiswa() {
+    // 1. Ambil nama siswa yang sedang login
+    const namaSiswaAktif = document.getElementById('current-user-name').innerText.trim();
+
+    // 2. Tampilkan Layar Detail (Layar 2) secara langsung, Sembunyikan Layar List (Layar 1)
+    document.getElementById('view-list-siswa').classList.add('hidden');
+    document.getElementById('view-detail-siswa').classList.remove('hidden');
+    
+    const tbodyDetail = document.getElementById('history-table-detail');
+    tbodyDetail.innerHTML = '<tr><td colspan="5" class="text-center p-6 text-emerald-600"><i class="fa-solid fa-spinner fa-spin text-2xl mb-2"></i><br>Mencari data hafalan Anda...</td></tr>';
+    
+    // Sembunyikan tombol "Kembali" karena siswa tidak butuh kembali ke daftar nama
+    const btnKembali = document.querySelector('#view-detail-siswa button');
+    if (btnKembali) btnKembali.classList.add('hidden');
+
+    // Ubah Judul
+    document.getElementById('judul-detail-nama').innerText = "Riwayat Hafalan: " + namaSiswaAktif;
+
+    try {
+        const response = await fetch(API_URL, {
+            method: 'POST',
+            body: JSON.stringify({ action: "getAllHafalan" }) 
+        });
+        const result = await response.json();
+        
+        if (result.success && result.data.length > 0) {
+            // 3. FILTER: HANYA AMBIL DATA MILIK SISWA INI SAJA
+            const riwayatKhusus = result.data.filter(item => item.namaSantri === namaSiswaAktif || item.nama === namaSiswaAktif);
+            
+            tbodyDetail.innerHTML = ''; // Bersihkan tabel
+
+            if (riwayatKhusus.length === 0) {
+                tbodyDetail.innerHTML = `<tr><td colspan="5" class="text-center p-6 text-slate-500">Anda belum memiliki riwayat setoran hafalan.</td></tr>`;
+                return;
+            }
+
+            // 4. CETAK KE TABEL
+            riwayatKhusus.forEach(r => {
+                tbodyDetail.innerHTML += `
+                    <tr class="border-b border-slate-100 hover:bg-slate-50">
+                        <td class="p-4 text-slate-500 whitespace-nowrap">${r.tanggal}</td>
+                        <td class="p-4 font-bold text-slate-800">${r.materi}</td>
+                        <td class="p-4">${r.ayat}</td>
+                        <td class="p-4">${r.kelancaran}</td>
+                        <td class="p-4 font-semibold text-emerald-600">${r.tajwid}</td>
+                    </tr>
+                `;
+            });
+
+            if(typeof showToast === "function") showToast("Data Anda berhasil dimuat!");
+        } else {
+            tbodyDetail.innerHTML = `<tr><td colspan="5" class="text-center p-4 text-slate-500">Belum ada data setoran.</td></tr>`;
+        }
+    } catch (error) {
+        tbodyDetail.innerHTML = `<tr><td colspan="5" class="text-center p-4 text-red-500">Koneksi gagal terhubung ke server.</td></tr>`;
+    }
+}
+
+// Cara alternatif jika tombol menunya digabung
+// Fungsi Jembatan untuk Menu Data Hafalan
+function bukaMenuDataHafalan() {
+    // 1. Tampilkan halamannya (pastikan nama parameter 'data' sesuai dengan ID section Anda)
+    nav('data'); 
+
+    
+       const role = localStorage.getItem('userRole');
+       if (role === 'guru') {
+           loadSemuaDataGuru();
+       } else {
+           loadDataKhususSiswa();
+       }
+}
+
+// Fungsi untuk menarik Murojaah khusus untuk satu Siswa
+function loadMurojaahKhususSiswa() {
+    // 1. Ambil nama siswa yang sedang login (prioritaskan dari layar, cadangan dari localStorage)
+    let namaSiswaAktif = document.getElementById('current-user-name').innerText.trim();
+    if (!namaSiswaAktif || namaSiswaAktif === "Santri") {
+        namaSiswaAktif = localStorage.getItem("namaUser") || "";
+    }
+
+    // 2. Langsung tampilkan Layar Detail, Sembunyikan Layar List
+    document.getElementById('view-list-murojaah').classList.add('hidden');
+    document.getElementById('view-detail-murojaah').classList.remove('hidden');
+    
+    // Ubah Judul
+    document.getElementById('judul-detail-murojaah').innerText = "Riwayat Murojaah: " + namaSiswaAktif;
+
+    // Sembunyikan tombol "Kembali" agar siswa tidak bisa ke daftar nama guru
+    const btnKembaliMurojaah = document.querySelector('#view-detail-murojaah button');
+    if (btnKembaliMurojaah) btnKembaliMurojaah.classList.add('hidden');
+
+    const tbodyDetail = document.getElementById('murojaah-detail-table');
+    tbodyDetail.innerHTML = ''; // Bersihkan tabel
+
+    // 3. FILTER: HANYA AMBIL DATA MILIK SISWA INI SAJA
+    const isArrayFormat = Array.isArray(dataMurojaahGlobal[0]);
+    
+    const riwayatKhusus = dataMurojaahGlobal.filter(item => {
+        let namaDatabase = isArrayFormat ? item[2] : (item.namaSantri || item.nama || item['Nama Santri']);
+        return namaDatabase && namaDatabase.toString().toLowerCase() === namaSiswaAktif.toLowerCase();
+    });
+
+    if (riwayatKhusus.length === 0) {
+        tbodyDetail.innerHTML = `<tr><td colspan="3" class="text-center p-6 text-slate-500">Anda belum memiliki riwayat murojaah.</td></tr>`;
+        return;
+    }
+
+    // Balik urutan agar data terbaru di atas
+    riwayatKhusus.reverse(); 
+
+    // 4. CETAK KE TABEL
+    riwayatKhusus.forEach(r => {
+        let tanggal = isArrayFormat ? r[0] : (r.tanggal || r['Timestamp']);
+        let surah = isArrayFormat ? r[3] : (r.surah || r.materi || r['Surah']);
+        let guru = isArrayFormat ? (r[4] || r[5]) : (r.namaGuru || r.guru || r['Nama Guru']);
+
+        tbodyDetail.innerHTML += `
+            <tr class="border-b border-slate-100 hover:bg-slate-50">
+                <td class="p-4 text-slate-500 whitespace-nowrap">${tanggal}</td>
+                <td class="p-4 font-bold text-slate-800">${surah}</td>
+                <td class="p-4 text-slate-600 font-semibold">${guru}</td>
+            </tr>
+        `;
+    });
+}
+    </script>
+
+    <div id="page-koordinator" class="hidden min-h-screen bg-slate-50 pb-20">
+    <div class="bg-emerald-600 p-6 text-white rounded-b-3xl shadow-md">
+        <div class="flex items-center justify-between">
+            <h2 class="text-xl font-bold">Dashboard Koordinator</h2>
+            <button type="button" onclick="keluarKoordinator()" class="text-emerald-100 hover:text-white text-sm">
+                <i class="fa-solid fa-arrow-right-from-bracket"></i> Keluar
+            </button>
+        </div>
+        <p class="text-emerald-100 mt-2 text-sm">Rekap Hari Ini: <span id="tgl-rekap-koordinator" class="font-semibold text-white"></span></p>
+    </div>
+
+    <div class="p-4 space-y-4 mt-2">
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
+            <h3 class="font-bold text-red-500 mb-3 border-b pb-2"><i class="fa-solid fa-chalkboard-user mr-2"></i>Guru Belum Input Hari Ini</h3>
+            <ul id="list-guru-belum" class="space-y-3 text-sm text-slate-700">
+                <li class="flex justify-center p-4 text-emerald-500"><i class="fa-solid fa-spinner fa-spin text-2xl"></i></li>
+            </ul>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
+            <h3 class="font-bold text-orange-500 mb-3 border-b pb-2"><i class="fa-solid fa-users mr-2"></i>Santri Belum Setor Hari Ini</h3>
+            <ul id="list-santri-belum" class="space-y-3 text-sm text-slate-700">
+                <li class="flex justify-center p-4 text-emerald-500"><i class="fa-solid fa-spinner fa-spin text-2xl"></i></li>
+            </ul>
+        </div>
+    </div>
+</div>
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+window.OneSignalDeferred = window.OneSignalDeferred || [];
+OneSignalDeferred.push(async function(OneSignal) {
+  await OneSignal.init({
+    appId: "633ca562-a7b1-42a5-89ee-c68ea815e9d5",
+    allowLocalhostAsSecureOrigin: true,
+    serviceWorkerPath: "/OneSignalSDKWorker.js",
+    serviceWorkerParam: { scope: "/" }
+  });
+
+  console.log("OneSignal sudah init");
+
+  const nisUser = localStorage.getItem("nis");
+  console.log("NIS dari localStorage:", nisUser);
+
+  if (nisUser) {
+    await OneSignal.login(String(nisUser));
+    console.log("Login OneSignal:", nisUser);
+  }
+
+  console.log("Permission sebelum:", OneSignal.Notifications.permission);
+
+  if (!OneSignal.Notifications.permission) {
+    await OneSignal.Notifications.requestPermission();
+    console.log("Permission sesudah:", OneSignal.Notifications.permission);
+  }
+
+  console.log("PushSubscription id:", OneSignal.User.PushSubscription.id);
+  console.log("PushSubscription token:", OneSignal.User.PushSubscription.token);
+});
+</script>
+
+</body>
+</html>

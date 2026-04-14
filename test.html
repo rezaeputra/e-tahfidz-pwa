@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Tahfidz Monitoring Pro</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#059669">
+    <link rel="apple-touch-icon" href="icon-192.png">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .sidebar-link.active { background: #059669; color: white; }
+        .hidden { display: none; }
+        .glass-login { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); }
+    </style>
+</head>
+<body class="bg-slate-100 min-h-screen text-slate-800">
+
+    <div id="screen-login" class="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-emerald-700 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]">
+        <div class="max-w-md w-full glass-login p-8 rounded-[2.5rem] shadow-2xl">
+            <div class="text-center mb-8">
+                <div class="inline-flex p-4 bg-emerald-100 text-emerald-600 rounded-3xl mb-4">
+                    <i class="fa-solid fa-quran text-3xl"></i>
+                </div>
+                <h1 class="text-2xl font-bold text-slate-800">E-Tahfidz Pro</h1>
+                <p class="text-slate-500 text-sm">Silakan masuk untuk melanjutkan</p>
+            </div>
+
+            <div class="flex p-1 bg-slate-100 rounded-2xl mb-6">
+                <button onclick="setLoginRole('santri')" id="btn-role-santri" class="flex-1 py-3 rounded-xl text-sm font-bold transition-all bg-white shadow-sm text-emerald-600">Santri / Wali</button>
+                <button onclick="setLoginRole('guru')" id="btn-role-guru" class="flex-1 py-3 rounded-xl text-sm font-bold transition-all text-slate-500">Ustadz / Guru</button>
+            </div>
+
+            <div id="form-santri" class="space-y-4">
+                <div>
+                    <label class="text-xs font-bold text-slate-500 uppercase ml-2">Nomor Induk Santri (NIS)</label>
+                    <input type="text" id="login-nis" placeholder="Masukkan NIS Anda" class="w-full mt-1 p-4 bg-slate-50 border border-slate-200 rounded-2xl outline-none focus:ring-2 focus:ring-emerald-500 transition">
+                </div>
+                <button onclick="handleLogin()" class="w-full bg-emerald-600 text-white py-4 rounded-2xl font-bold shadow-lg shadow-emerald-200 hover:bg-emerald-700 transition">Masuk sebagai Santri</button>
+            </div>
+
+            <div id="form-guru" class="space-y-4 hidden">
+                <div>
+                    <label class="text-xs font-bold text-slate-500 uppercase ml-2">ID Pengajar</label>
+                    <input type="text" id="login-guru-id" placeholder="Masukkan ID Guru" class="w-full mt-1 p-4 bg-slate-50 border border-slate-200 rounded-2xl outline-none focus:ring-2 focus:ring-emerald-500 transition">
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-slate-500 uppercase ml-2">Kata Sandi</label>
+                    <input type="password" id="login-guru-pass" placeholder="••••••••" class="w-full mt-1 p-4 bg-slate-50 border border-slate-200 rounded-2xl outline-none focus:ring-2 focus:ring-emerald-500 transition">
+                </div>
+                <button onclick="handleLogin()" class="w-full bg-emerald-600 text-white py-4 rounded-2xl font-bold shadow-lg shadow-emerald-200 hover:bg-emerald-700 transition">Masuk ke Panel Guru</button>
+            </div>
+            
+            <p class="text-center mt-6 text-[10px] text-slate-400 uppercase tracking-widest font-bold">© 2024 Itqan Digital Solution</p>
+        </div>
+    </div>
+
+    <div id="screen-main" class="hidden flex flex-col md:flex-row min-h-screen">
+        <nav id="sidebar" class="w-full md:w-64 bg-white border-r border-slate-200 flex-shrink-0 z-40">
+            <div class="p-6">
+                <h1 class="text-2xl font-bold text-emerald-600 flex items-center gap-2">
+                    <i class="fa-solid fa-quran"></i> E-Tahfidz
+                </h1>
+                <div id="user-badge" class="mt-2 flex items-center gap-2 bg-emerald-50 p-2 rounded-lg">
+                    <div class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
+                    <span id="display-role" class="text-[10px] font-bold text-emerald-700 uppercase">Santri</span>
+                </div>
+            </div>
+            
+            <div class="px-4 space-y-1 mb-6">
+                <button onclick="nav('dashboard')" id="nav-dashboard" class="sidebar-link active w-full flex items-center gap-3 px-4 py-3 rounded-xl text-slate-600 hover:bg-emerald-50 transition duration-200">
+                    <i class="fa-solid fa-house-chimney w-5"></i> Dashboard
+                </button>
+                <button onclick="nav('data')" id="nav-data" class="sidebar-link w-full flex items-center gap-3 px-4 py-3 rounded-xl text-slate-600 hover:bg-emerald-50 transition duration-200">
+                    <i class="fa-solid fa-book-open w-5"></i> Data Setoran
+                </button>
+                <button onclick="nav('murojaah')" id="nav-murojaah" class="sidebar-link w-full flex items-center gap-3 px-4 py-3 rounded-xl text-slate-600 hover:bg-emerald-50 transition duration-200">
+                    <i class="fa-solid fa-arrows-rotate w-5"></i> Murojaah
+                </button>
+                
+                <div id="menu-guru-container" class="pt-4 mt-4 border-t border-slate-100 hidden">
+                    <p class="px-4 mb-2 text-[10px] font-bold text-slate-400 uppercase tracking-widest">Admin Panel</p>
+                    <button onclick="nav('guru')" id="nav-guru" class="sidebar-link w-full flex items-center gap-3 px-4 py-3 rounded-xl text-emerald-700 font-bold hover:bg-emerald-50 transition duration-200 mb-1">
+                        <i class="fa-solid fa-pen-to-square w-5"></i> Input Setoran
+                    </button>
+                    <button onclick="nav('guru-murojaah')" id="nav-guru-murojaah" class="sidebar-link w-full flex items-center gap-3 px-4 py-3 rounded-xl text-emerald-700 font-bold hover:bg-emerald-50 transition duration-200">
+                        <i class="fa-solid fa-arrows-rotate w-5"></i> Input Murojaah
+                    </button>
+                </div>
+
+                <div class="pt-4 mt-4 border-t border-slate-100">
+                    <button onclick="logout()" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-red-500 hover:bg-red-50 transition duration-200">
+                        <i class="fa-solid fa-right-from-bracket w-5"></i> Keluar
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <main class="flex-1 min-w-0 overflow-auto h-screen p-4 md:p-8">
+            <header class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
+                <div>
+                    <h2 id="welcome-text" class="text-2xl font-bold text-slate-800">Assalamu'alaikum</h2>
+                    <p class="text-slate-500" id="current-user-name">Memuat data...</p>
+                </div>
+            </header>
+
+            <section id="sec-dashboard" class="content-sec space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-emerald-600 p-6 rounded-3xl text-white shadow-lg">
+                        <p class="opacity-80 text-sm">Total Setoran</p>
+                        <h3 id="stat-total" class="text-4xl font-bold mt-1">0</h3>
+                    </div>
+                    <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200">
+                        <p class="text-slate-500 text-sm">Hafalan Mumtaz (A)</p>
+                        <h3 id="stat-percentage" class="text-4xl font-bold mt-1 text-emerald-600">0%</h3>
+                    </div>
+                    <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200">
+                        <p class="text-slate-500 text-sm">Setoran Terakhir</p>
+                        <h3 id="stat-last-materi" class="text-xl font-bold mt-2 text-slate-800">-</h3>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200">
+                        <h4 class="font-bold mb-4">Grafik Hafalan</h4>
+                        <canvas id="progressChart" height="200"></canvas>
+                    </div>
+                    <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200">
+                        <h4 class="font-bold mb-4">Pencapaian Terbaru</h4>
+                        <div id="recent-activities" class="space-y-4"></div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="sec-data" class="content-sec hidden space-y-6">
+                <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200 mb-6">
+                    <h2 class="text-xl font-bold text-slate-800 mb-2"><i class="fa-solid fa-book-open text-emerald-600 mr-2"></i>Riwayat Setoran Baru</h2>
+                    <p class="text-sm text-slate-500">Daftar hafalan baru (Ziyadah) yang telah disetorkan.</p>
+                </div>
+                <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead class="bg-slate-50 text-slate-500 text-xs uppercase font-bold">
+                                <tr>
+                                    <th class="p-4">Tanggal</th>
+                                    <th class="p-4">Materi</th>
+                                    <th class="p-4">Ayat</th>
+                                    <th class="p-4">Status</th>
+                                    <th class="p-4">Nilai</th>
+                                </tr>
+                            </thead>
+                            <tbody id="history-table" class="text-sm"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="sec-murojaah" class="content-sec hidden space-y-6">
+                <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200 mb-6">
+                    <h2 class="text-xl font-bold text-slate-800 mb-2"><i class="fa-solid fa-arrows-rotate text-emerald-600 mr-2"></i>Riwayat Murojaah</h2>
+                    <p class="text-sm text-slate-500">Daftar hafalan lama yang telah diulang dan disetorkan ke Ustadz/Guru.</p>
+                </div>
+                <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead class="bg-slate-50 text-slate-500 text-xs uppercase font-bold">
+                                <tr>
+                                    <th class="p-4">Tanggal</th>
+                                    <th class="p-4">Materi Murojaah</th>
+                                    <th class="p-4">Ayat</th>
+                                    <th class="p-4">Kelancaran</th>
+                                    <th class="p-4">Tajwid</th>
+                                </tr>
+                            </thead>
+                            <tbody id="history-murojaah-table" class="text-sm">
+                                <tr><td colspan="5" class="p-4 text-center text-slate-500">Memuat data murojaah...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="sec-guru" class="content-sec hidden">
+                <div class="max-w-2xl bg-white p-8 rounded-3xl shadow-xl border border-slate-200">
+                    <div class="flex items-center gap-3 mb-6">
+                        <i class="fa-solid fa-pen-to-square text-emerald-600 text-xl"></i>
+                        <div>
+                            <h2 class="text-lg font-bold text-slate-800">Input Setoran (Ziyadah)</h2>
+                            <p class="text-sm text-slate-500">Masukkan data hafalan baru santri</p>
+                        </div>
+                    </div>
+
+                    <form id="input-form" class="space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <select id="filterKelas" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm rounded-lg focus:ring-emerald-500 focus:border-emerald-500 block p-3">
+                                    <option value="">-- Pilih Kelas --</option>
+                                </select>
+                            </div>
+                            <div>
+                                <select id="pilihNama" name="nama" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm rounded-lg focus:ring-emerald-500 focus:border-emerald-500 block p-3">
+                                    <option value="">-- Pilih Nama Santri --</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <input type="text" id="input-nis" name="nis" readonly placeholder="NIS (Otomatis)" class="w-full bg-slate-100 border border-slate-200 text-slate-500 text-sm rounded-lg block p-3 cursor-not-allowed">
+                            </div>
+                            <div>
+                                <input type="date" id="input-date" name="tanggal" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm rounded-lg focus:ring-emerald-500 focus:border-emerald-500 block p-3">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <input type="text" name="materi" placeholder="Surah / Juz" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm rounded-lg focus:ring-emerald-500 focus:border-emerald-500 block p-3" required>
+                            </div>
+                            <div>
+                                <input type="text" name="ayat" placeholder="Ayat (Contoh: 1-10)" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm rounded-lg focus:ring-emerald-500 focus:border-emerald-500 block p-3" required>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <select name="tajwid" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm rounded-lg focus:ring-emerald-500 focus:border-emerald-500 block p-3">
+                                    <option value="Mumtaz (A)">Mumtaz (A)</option>
+                                    <option value="Jayyid (B)">Jayyid (B)</option>
+                                    <option value="Maqbul (C)">Maqbul (C)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <select name="kelancaran" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm rounded-lg focus:ring-emerald-500 focus:border-emerald-500 block p-3">
+                                    <option value="Lancar">Lancar</option>
+                                    <option value="Kurang Lancar">Kurang Lancar</option>
+                                    <option value="Terbata-bata">Terbata-bata</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full text-white bg-emerald-600 hover:bg-emerald-700 focus:ring-4 focus:outline-none focus:ring-emerald-300 font-medium rounded-lg text-sm px-5 py-3 text-center mt-4">
+                            Simpan Setoran
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <section id="sec-guru-murojaah" class="content-sec hidden">
+                <div class="max-w-2xl bg-white p-8 rounded-3xl shadow-xl border border-slate-200">
+                    <div class="flex items-center gap-3 mb-6">
+                        <i class="fa-solid fa-arrows-rotate text-emerald-600 text-xl"></i>
+                        <div>
+                            <h2 class="text-lg font-bold text-slate-800">Input Progress Murojaah</h2>
+                            <p class="text-sm text-slate-500">Masukkan evaluasi hafalan lama yang diulang</p>
+                        </div>
+                    </div>
+
+                    <form id="input-form-murojaah" class="space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <select id="filterKelas-murojaah" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm rounded-lg focus:ring-emerald-500 focus:border-emerald-500 block p-3">
+                                    <option value="">-- Pilih Kelas --</option>
+                                </select>
+                            </div>
+                            <div>
+                                <select id="pilihNama-murojaah" name="nama" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm rounded-lg focus:ring-emerald-500 focus:border-emerald-500 block p-3">
+                                    <option value="">-- Pilih Nama Santri --</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <input type="text" id="input-nis-murojaah" name="nis" readonly placeholder="NIS (Otomatis)" class="w-full bg-slate-100 border border-slate-200 text-slate-500 text-sm rounded-lg block p-3 cursor-not-allowed">
+                            </div>
+                            <div>
+                                <input type="date" id="input-date-murojaah" name="tanggal" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm rounded-lg focus:ring-emerald-500 focus:border-emerald-500 block p-3">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <input type="text" name="materi" placeholder="Surah / Juz Murojaah" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm rounded-lg focus:ring-emerald-500 focus:border-emerald-500 block p-3" required>
+                            </div>
+                            <div>
+                                <input type="text" name="ayat" placeholder="Batas Ayat (Contoh: 1-50)" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm rounded-lg focus:ring-emerald-500 focus:border-emerald-500 block p-3" required>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <select name="tajwid" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm rounded-lg focus:ring-emerald-500 focus:border-emerald-500 block p-3">
+                                    <option value="Mumtaz (A)">Mumtaz (A)</option>
+                                    <option value="Jayyid (B)">Jayyid (B)</option>
+                                    <option value="Maqbul (C)">Maqbul (C)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <select name="kelancaran" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm rounded-lg focus:ring-emerald-500 focus:border-emerald-500 block p-3">
+                                    <option value="Sangat Lancar">Sangat Lancar</option>
+                                    <option value="Lancar">Lancar</option>
+                                    <option value="Mengulang">Mengulang / Terbata-bata</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full text-white bg-emerald-600 hover:bg-emerald-700 focus:ring-4 focus:outline-none focus:ring-emerald-300 font-medium rounded-lg text-sm px-5 py-3 text-center mt-4">
+                            Simpan Murojaah
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <section id="sec-placeholder" class="content-sec hidden p-12 text-center bg-white rounded-3xl border border-dashed border-slate-300">
+                <h4 class="font-bold text-slate-400">Modul sedang disiapkan</h4>
+            </section>
+        </main>
+    </div>
+
+    <div id="loader" class="hidden fixed inset-0 bg-white bg-opacity-90 z-[300] flex flex-col items-center justify-center">
+        <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-emerald-600 mb-4"></div>
+        <p class="text-emerald-700 font-bold">Memproses Data...</p>
+    </div>
+
+    <div id="toast" class="fixed bottom-8 right-8 bg-slate-800 text-white px-6 py-4 rounded-2xl shadow-2xl transform translate-y-32 transition-transform duration-500 z-[310] flex items-center gap-3">
+        <span id="toast-msg">Sukses!</span>
+    </div>
+
+    <script>
+        const API_URL = "https://script.google.com/macros/s/AKfycbzA5jEv9VCC607eVAWmRYXzon5Ca0bvG3peEeKBTJTFrUvu5zzIZoUuJs35IFEESL6_/exec";
+        
+        let currentRole = 'santri';
+        let loggedUser = null;
+        let dataMasterSantri = []; 
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js').catch(err => console.log('SW Error:', err));
+            });
+        }
+
+        function setLoginRole(role) {
+            currentRole = role;
+            document.getElementById('btn-role-santri').className = role === 'santri' ? 'flex-1 py-3 rounded-xl text-sm font-bold bg-white shadow-sm text-emerald-600' : 'flex-1 py-3 rounded-xl text-sm font-bold text-slate-500';
+            document.getElementById('btn-role-guru').className = role === 'guru' ? 'flex-1 py-3 rounded-xl text-sm font-bold bg-white shadow-sm text-emerald-600' : 'flex-1 py-3 rounded-xl text-sm font-bold text-slate-500';
+            document.getElementById('form-santri').classList.toggle('hidden', role !== 'santri');
+            document.getElementById('form-guru').classList.toggle('hidden', role !== 'guru');
+        }
+
+        async function handleLogin() {
+            toggleLoading(true);
+            const nis = document.getElementById('login-nis').value;
+            const guruId = document.getElementById('login-guru-id').value;
+            const guruPass = document.getElementById('login-guru-pass').value;
+
+            let payloadData = {};
+            let actionType = "";
+
+            if (currentRole === 'guru') {
+                if (!guruId || !guruPass) { showToast("Isi ID dan Password!"); toggleLoading(false); return; }
+                actionType = "loginGuru";
+                payloadData = { guruId: guruId, password: guruPass };
+            } else {
+                if (!nis) { showToast("Masukkan NIS!"); toggleLoading(false); return; }
+                actionType = "loginSantri";
+                payloadData = { nis: nis };
+            }
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    body: JSON.stringify({ action: actionType, payload: payloadData })
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    loginSuccess(currentRole, data);
+                } else {
+                    showToast(data.message || "Gagal login.");
+                    toggleLoading(false);
+                }
+            } catch (error) {
+                showToast("Koneksi gagal.");
+                toggleLoading(false);
+            }
+        }
+
+        function loginSuccess(role, data) {
+            loggedUser = data;
+            document.getElementById('screen-login').classList.add('hidden');
+            document.getElementById('screen-main').classList.remove('hidden');
+            document.getElementById('display-role').innerText = role;
+            document.getElementById('menu-guru-container').classList.toggle('hidden', role !== 'guru');
+            
+            if (role === 'santri') {
+                // Asumsikan backend mengembalikan data.riwayatMurojaah jika ada
+                renderDashboard(data.user, data.riwayat, data.riwayatMurojaah || []);
+                nav('dashboard');
+                toggleLoading(false);
+                showToast("Berhasil masuk!");
+            } else {
+                document.getElementById('current-user-name').innerText = "Ustadz " + (data.nama || "");
+                nav('guru');
+                toggleLoading(false); 
+                showToast("Berhasil masuk! Menyiapkan data...");
+                fetchDataSantri(); 
+            }
+        }
+
+        async function fetchDataSantri() {
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    body: JSON.stringify({ action: "getSantriList" }) 
+                });
+                
+                const textData = await response.text(); 
+                const data = JSON.parse(textData); 
+                
+                if (data.success) {
+                    dataMasterSantri = data.data; 
+                    
+                    // Isi dropdown untuk form Setoran
+                    populateDropdownKelas('filterKelas');
+                    // Isi dropdown untuk form Murojaah
+                    populateDropdownKelas('filterKelas-murojaah');
+                    
+                    setTimeout(() => showToast("Buku Induk Santri Siap!"), 1000);
+                } else {
+                    alert("ALARM DARI DATABASE: " + data.message);
+                }
+            } catch (error) {
+                alert("ALARM JAVASCRIPT: " + error.message);
+            }
+        }
+
+        // Fungsi reusable untuk mengisi dropdown kelas
+        function populateDropdownKelas(elementId) {
+            const filterKelas = document.getElementById(elementId);
+            if (filterKelas) {
+                filterKelas.innerHTML = '<option value="">-- Pilih Kelas --</option>';
+                const kelasUnik = [...new Set(dataMasterSantri.map(s => s.kelas))].sort();
+                
+                kelasUnik.forEach(namaKelas => {
+                    if(namaKelas && namaKelas.trim() !== "") {
+                        const opt = document.createElement('option');
+                        opt.value = namaKelas;
+                        opt.textContent = namaKelas;
+                        filterKelas.appendChild(opt);
+                    }
+                });
+            }
+        }
+
+        // Fungsi reusable untuk Auto-fill per form
+        function setupDropdownSync(filterId, namaId, nisId) {
+            const filterKelas = document.getElementById(filterId);
+            const pilihNama = document.getElementById(namaId);
+            const inputNis = document.getElementById(nisId);
+
+            console.log("Cek Elemen " + filterId + ":", filterKelas, pilihNama, inputNis);
+
+            if(filterKelas && pilihNama && inputNis) {
+                filterKelas.addEventListener('change', function() {
+                    const kelasDipilih = this.value;
+                    pilihNama.innerHTML = '<option value="">-- Pilih Nama Santri --</option>';
+                    inputNis.value = "";
+
+                    if (!kelasDipilih) return;
+
+                    const santriFiltered = dataMasterSantri.filter(s => s.kelas === kelasDipilih);
+                    
+                    santriFiltered.forEach(s => {
+                        const opt = document.createElement('option');
+                        opt.value = s.nama; 
+                        opt.textContent = s.nama;
+                        pilihNama.appendChild(opt);
+                    });
+                });
+
+                pilihNama.addEventListener('change', function() {
+                    const namaDipilih = this.value;
+                    const santri = dataMasterSantri.find(s => s.nama === namaDipilih);
+                    if (santri) {
+                        inputNis.value = santri.nis;
+                    } else {
+                        inputNis.value = "";
+                    }
+                });
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Aktifkan logika auto-fill untuk Form Setoran
+            setupDropdownSync('filterKelas', 'pilihNama', 'input-nis');
+            // Aktifkan logika auto-fill untuk Form Murojaah
+            setupDropdownSync('filterKelas-murojaah', 'pilihNama-murojaah', 'input-nis-murojaah');
+        });
+
+        function nav(page) {
+            document.querySelectorAll('.content-sec').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.sidebar-link').forEach(el => {
+                el.classList.remove('active', 'bg-emerald-50', 'text-emerald-700');
+                if(!el.id.includes('guru')) el.classList.add('text-slate-600');
+            });
+
+            const target = document.getElementById('sec-' + page);
+            if (target) {
+                target.classList.remove('hidden');
+            } else {
+                document.getElementById('sec-placeholder').classList.remove('hidden');
+            }
+
+            const btn = document.getElementById('nav-' + page);
+            if(btn) {
+                btn.classList.add('active', 'bg-emerald-50');
+                if(page.includes('guru')) btn.classList.add('text-emerald-700');
+            }
+        }
+
+        function logout() { location.reload(); }
+
+        function renderDashboard(user, riwayat, riwayatMurojaah = []) {
+            document.getElementById('current-user-name').innerText = user.nama;
+            document.getElementById('stat-total').innerText = riwayat.length;
+            
+            let aCount = riwayat.filter(r => r.tajwid === 'A' || r.tajwid === 'Mumtaz (A)').length;
+            let percentage = riwayat.length ? Math.round((aCount / riwayat.length) * 100) : 0;
+            document.getElementById('stat-percentage').innerText = percentage + '%';
+            
+            document.getElementById('stat-last-materi').innerText = riwayat.length ? riwayat[0].materi : '-';
+
+            // Tabel Setoran (Ziyadah)
+            let tbody = document.getElementById('history-table');
+            let recentDiv = document.getElementById('recent-activities');
+            tbody.innerHTML = '';
+            let recentHtml = '';
+
+            riwayat.forEach((r, index) => {
+                tbody.innerHTML += `
+                    <tr class="border-b border-slate-100">
+                        <td class="p-4">${r.tanggal}</td>
+                        <td class="p-4 font-bold text-emerald-600">${r.materi}</td>
+                        <td class="p-4">${r.ayat}</td>
+                        <td class="p-4">${r.kelancaran}</td>
+                        <td class="p-4 font-bold">${r.tajwid}</td>
+                    </tr>
+                `;
+                if(index < 3) {
+                    recentHtml += `
+                        <div class="flex items-center gap-4 border-b border-slate-50 pb-3">
+                            <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-check"></i></div>
+                            <div>
+                                <p class="font-bold text-slate-800">${r.materi} (${r.ayat})</p>
+                                <p class="text-xs text-slate-500">${r.tanggal}</p>
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+            recentDiv.innerHTML = recentHtml || '<p class="text-sm text-slate-500">Belum ada data.</p>';
+
+            // Tabel Murojaah
+            let tbodyMurojaah = document.getElementById('history-murojaah-table');
+            if (tbodyMurojaah) {
+                tbodyMurojaah.innerHTML = '';
+                if(riwayatMurojaah && riwayatMurojaah.length > 0) {
+                    riwayatMurojaah.forEach((r) => {
+                        tbodyMurojaah.innerHTML += `
+                            <tr class="border-b border-slate-100">
+                                <td class="p-4">${r.tanggal}</td>
+                                <td class="p-4 font-bold text-emerald-600">${r.materi}</td>
+                                <td class="p-4">${r.ayat}</td>
+                                <td class="p-4">${r.kelancaran}</td>
+                                <td class="p-4 font-bold">${r.tajwid}</td>
+                            </tr>
+                        `;
+                    });
+                } else {
+                    tbodyMurojaah.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-slate-500">Belum ada riwayat murojaah</td></tr>';
+                }
+            }
+        }
+
+        // Handler Submit Form Setoran (Ziyadah)
+        const inputForm = document.getElementById('input-form');
+        if (inputForm) {
+            inputForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                toggleLoading(true);
+                
+                const formData = Object.fromEntries(new FormData(this).entries());
+                
+                try {
+                    const response = await fetch(API_URL, {
+                        method: 'POST',
+                        body: JSON.stringify({ action: "saveData", payload: formData })
+                    });
+                    const data = await response.json();
+                    
+                    if(data.success) {
+                        showToast("Data Tersimpan!");
+                        this.reset();
+                        document.getElementById('input-date').value = new Date().toISOString().split('T')[0];
+                        if(document.getElementById('pilihNama')) document.getElementById('pilihNama').innerHTML = '<option value="">-- Pilih Nama --</option>';
+                    } else {
+                        showToast("Gagal: " + data.message);
+                    }
+                } catch (error) {
+                    showToast("Koneksi gagal.");
+                } finally {
+                    toggleLoading(false);
+                }
+            });
+        }
+
+        // Handler Submit Form Murojaah
+        const inputFormMurojaah = document.getElementById('input-form-murojaah');
+        if (inputFormMurojaah) {
+            inputFormMurojaah.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                toggleLoading(true);
+                
+                const formData = Object.fromEntries(new FormData(this).entries());
+                
+                try {
+                    // Mengirimkan action "saveMurojaah" ke Backend Apps Script
+                    const response = await fetch(API_URL, {
+                        method: 'POST',
+                        body: JSON.stringify({ action: "saveMurojaah", payload: formData })
+                    });
+                    const data = await response.json();
+                    
+                    if(data.success) {
+                        showToast("Murojaah Tersimpan!");
+                        this.reset();
+                        document.getElementById('input-date-murojaah').value = new Date().toISOString().split('T')[0];
+                        if(document.getElementById('pilihNama-murojaah')) document.getElementById('pilihNama-murojaah').innerHTML = '<option value="">-- Pilih Nama Santri --</option>';
+                    } else {
+                        showToast("Gagal: " + data.message);
+                    }
+                } catch (error) {
+                    showToast("Koneksi gagal.");
+                } finally {
+                    toggleLoading(false);
+                }
+            });
+        }
+
+        function toggleLoading(show) { document.getElementById('loader').classList.toggle('hidden', !show); }
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            document.getElementById('toast-msg').innerText = msg;
+            t.classList.remove('translate-y-32');
+            setTimeout(() => t.classList.add('translate-y-32'), 3000);
+        }
+
+        window.onload = () => {
+            const todayDate = new Date().toISOString().split('T')[0];
+            const dateInput = document.getElementById('input-date');
+            const dateMurojaah = document.getElementById('input-date-murojaah');
+            if(dateInput) dateInput.value = todayDate;
+            if(dateMurojaah) dateMurojaah.value = todayDate;
+        };
+    </script>
+</body>
+</html>
